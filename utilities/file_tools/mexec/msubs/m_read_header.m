@@ -19,10 +19,7 @@ dimnames = m_unpack_dimnames(ncfile);
 globatt = metadata.Attribute;
 
 for k = 1:length(globatt)
-    gattname = globatt(k).Name;
-    gattvalue = globatt(k).Value;
-    com = ['h.' gattname ' = gattvalue;'];
-    eval(com)
+    h.(globatt(k).Name) = globatt(k).Value;
 end
 
 %two useful global attributes are stored as variables so that they can be
@@ -37,12 +34,6 @@ end
 % % end
 
 h.last_update_string = datestr(h.date_file_updated,31);
-if isfield(h,'data_time_origin') && ~isempty(h.data_time_origin)
-    h.data_time_origin_string = sprintf('%04d-%02d-%02d %02:%02:%02',h.data_time_origin);
-else
-    h.data_time_origin_string = MEXEC_G.data_time_origin_string;
-end
-
 
 
 h.noflds = length(var_names)-1; %there's always a pad variable
@@ -109,6 +100,4 @@ for k = 1:h.noflds
     h.dimrows(k) = vinfo.Size(1);
     h.dimcols(k) = vinfo.Size(2);
 end
-
-
 

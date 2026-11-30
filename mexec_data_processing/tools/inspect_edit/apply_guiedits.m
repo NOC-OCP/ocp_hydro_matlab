@@ -40,7 +40,7 @@ for fno = 1:length(edfiles)
     fid = fopen(fullfile(eddir,efname),'r');
     a = textscan(fid,'%s'); a = a{1};
     fclose(fid);
-    if MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)<2026
+    if str2double(MEXEC_G.data_time_origin_string(1:4))<2026
         ii = find(strcmp(a,'ot_version')) + 3;
         if isempty(ii)
             ii = find(strncmp(a,'indepvar',14))+2;

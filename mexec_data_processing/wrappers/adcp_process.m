@@ -55,10 +55,6 @@ if ismember('ladcp',types)
         end
     end
 
-    for no = 1:14
-        cfg0.figh(no) = figure(no);
-    end
-
     for stn = klist
 
         opt1 = 'setup'; opt2 = 'm_stn_string'; run(MEXEC_G.opt_cruise)

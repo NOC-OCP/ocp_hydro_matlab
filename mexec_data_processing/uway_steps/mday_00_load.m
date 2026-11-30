@@ -40,7 +40,7 @@ end
 dataname = [mstarprefix '_' mcruise '_all'];
 if MEXEC_G.quiet<=1; fprintf(1,'loading underway data stream %s to write to %s\n',streamname,pfiles.uway_raw); end
 
-y = MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1);
+y = str2double(MEXEC_G.data_time_origin_string(1:4));
 dn1 = datenum([y 1 1 0 0 0]) + yday - 1;
 dn2 = dn1 + 1 - 1/86400;
 

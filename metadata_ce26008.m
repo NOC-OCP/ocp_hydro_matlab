@@ -1,0 +1,83 @@
+%overall metadata to add to data files (besides what is added at each step
+%to describe the processing done)
+
+cruise.code = 'ce26008';
+cruise.ship = 'R/V Celtic Explorer';
+cruise.tags = 'GO-SHIP AR7E; AR07E; AR7E-2026';
+cruise.region = 'subpolar North Atlantic';
+cruise.start = '20260723'; %yyyymmdd
+cruise.end = '20260811'; %yyyymmdd
+cruise.cs = 'Y. Firing (NOC)';
+cruise.co_cs = 'M. Clark (NOC)';
+cruise.expocode = '54CE20260723'; %country, ship, start date
+cruise.oops_id = '';
+cruise.acknowl = 'Supported by ';
+
+casts.submitter = 'OOPNOCYLF'; %group institution person
+casts.ctd.who = 'Y. Firing (NOC) and M. Clark (NOC)';
+casts.ctd.status = 'final';
+casts.ctd.comment = '';
+casts.bdep.who = 'Y. Firing (NOC)';
+casts.bdep.status = 'final';
+casts.bdep.comment = 'depth from CTDPRS + CTD altimeter range to bottom';
+casts.ladcp.who = 'Y. Firing (NOC) and E. Daly (MI)';
+casts.ladcp.status = 'final';
+casts.ladcp.comment = '';
+casts.suna.who = 'E. Daly (MI)';
+casts.suna.status = 'preliminary';
+
+uway.submitter = 'OOPNOCYLF';
+uway.gas.who = 'H. Theetaert (VLIZ)';
+uway.gas.status = 'preliminary';
+uway.tsg.who = 'Y. Firing (NOC)';
+uway.tsg.status = 'final';
+uway.met.who = 'Y. Firing (NOC)';
+uway.met.status = 'final';
+uway.nav.who = 'Y. Firing (NOC)';
+uway.nav.status = 'final';
+uway.bathy.who = 'Y. Firing (NOC)';
+uway.bathy.status = 'preliminary';
+uway.sadcp.who = 'J. Hummon (University of Hawaii)';
+uway.sadcp.status = 'final';
+
+bottles.submitter = 'OCPNOCYLF'; %group institution person
+bottles.sal.who = ' Y. Firing (NOC)';
+bottles.sal.status = 'final';
+bottles.sal.comment = 'SSW batch P168';
+bottles.sal.variables = {'botpsal'};
+bottles.oxy.who = 'R. Chu (University of Southampton)';
+bottles.oxy.status = 'final';
+bottles.oxy.variables = {'botoxy'};
+bottles.nuts.who = 'L. Marx (Rost Marine Research Institute) and E. Mawji (NOC)';
+bottles.nuts.status = 'preliminary';
+bottles.nuts.variables = {'silc','phos','totnit'};
+bottles.co2.who = 'P. Brown (NOC)';
+bottles.co2.status = 'preliminary';
+bottles.co2.variables = {'dic','talk','ph'};
+bottles.co2.samples = {'dic_ta','ph'}; %for counting samples collected not yet analysed
+bottles.tt.who = 'E. Jeansson (NORCE)';
+bottles.tt.status = 'preliminary';
+bottles.tt.variables = {'sf6','cfc13'};
+bottles.doc.who = 'E. Garcia-Martin (NOC)';
+bottles.doc.status = 'not yet analysed';
+bottles.pig.who = 'E. Garcia-Martin (NOC) and A. Ferreira (MARE)';
+bottles.pig.status = 'not yet analysed';
+bottles.pig.variables = {'chla','hplc'};
+bottles.d18o.who = 'H. Theetaert (VLIZ)' ;
+bottles.d18o.status = 'not yet analysed';
+bottles.gas.who = 'H. Theetaert (VLIZ)';
+bottles.gas.status = 'not yet analysed';
+bottles.gas.variables = {'n2o','ch4'};
+bottles.gas.samples = {'n2o_ch4'}; %for counting samples collected not yet analysed
+bottles.dic14.who = 'N. Casacuberta Arola ()';
+bottles.dic14.status = 'not yet analysed';
+bottles.rn.who = 'N. Casacuberta Arola ()';
+bottles.rn.status = 'not yet analysed';
+bottles.rn.variables = {};
+bottles.bioo.who = 'S. Clayton (NOC) and A. Ferreira (MARE)';
+bottles.bioo.status = 'not yet analysed';
+bottles.bioo.samples = {'ifcb_planktoscope','lugols'};
+bottles.omic.who = 'S. Clayton (NOC) and A. Tsiola (HCMR)';
+bottles.omic.status = 'not yet analysed';
+bottles.omic.samples = {'edna','viral'};
+

@@ -30,7 +30,7 @@ MEXEC_A.Mhistory_in{1} = hist;
 
 % --------------------
 % Now do something with the data
-h = m_editheader(h,ncfile);
+%h = m_editheader(h,ncfile);
 m_write_header(ncfile,h);
 
 % --------------------

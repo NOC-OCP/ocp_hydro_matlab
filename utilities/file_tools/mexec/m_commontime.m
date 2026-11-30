@@ -114,11 +114,15 @@ if ischar(in)
     if strcmp(in,'datenum')
         uni = 'days';
         ori = [0 0 0 0 0 0];
-    else
-        [uni, ori] = timeunits_mstar_cf(in); %separate units and origin
-        if isempty(ori)
-            error('input %s is a string but not a cf time unit',in)
+    elseif contains(in,' since ')
+        a = strsplit(in,' since ');
+        uni = a{1}; 
+        ori = str2num(replace(a{2},{'-',':'},' '));
+        if isempty(ori) || sum(isnan(ori))
+            error('input %s not a cf time unit',in)
         end
+    else
+        error('input %s is not a cf time unit',in)
     end
 
 elseif isstruct(in)
@@ -138,18 +142,35 @@ elseif isstruct(in)
     if sum(m)==0
         error('%s not found in in',timevar) %in this case don't trust data_time_origin matches either
     elseif sum(m)==1
-        [uni, ori] = timeunits_mstar_cf(in.(u){m});
-        if isempty(ori)
-            %revert to using data_time_origin
+        tu = in.(u){m};
+        if contains(tu,' since ')
+            a = split(tu, ' since ');
+            uni = a{1};
+            ori = str2num(replace(a{2},{'-',':'},' '));
+            if isempty(ori) || sum(isnan(ori))
+                error('%s found in input matching %s is not a cf time unit',tu,timevar)
+            end
+        elseif isfield(in, 'data_time_origin')
+            uni = tu;
             ori = in.data_time_origin;
+        elseif isfield(in, 'data_time_origin_string')
+            uni = tu;
+            ori = str2num(replace(in.data_time_origin_string,{'-',':'},' '));
+        else
+            error('either %s found in input matching %s must be a cf time unit, or input must also contain data_time_origin',tu,timevar)
         end
+    else
+        error('%s found more than once in input fldnam or names field',timevar)
     end
 
 elseif isnumeric(in) && length(in)>=3 
+    warning('assuming seconds')
     ori = in;
     uni = 'seconds';
 end
 
 if length(ori)<6
     ori = [ori zeros(1,6-length(ori))];
+elseif length(ori)>6
+    error('more than 6 elements found for time origin vector')
 end

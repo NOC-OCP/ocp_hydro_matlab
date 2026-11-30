@@ -5,7 +5,7 @@ function m_add_comment(ncfile,comment)
 
 com = nc_attget(ncfile.name,nc_global,'comment');
 delim = nc_attget(ncfile.name,nc_global,'comment_delimiter_string'); %usually ' \n ' but could be anything
-if ~strcmp(com(end),delim); com = [com delim]; end
+if isempty(com) || ~strcmp(com(end),delim); com = [com delim]; end
 if ~strcmp(comment(end),delim); comment = [comment delim]; end
 
 newcom = [com comment];

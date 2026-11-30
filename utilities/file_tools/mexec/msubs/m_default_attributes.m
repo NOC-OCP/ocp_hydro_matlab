@@ -22,4 +22,4 @@ hatt.latitude = -999; % decimal degrees; relevant for moorings or CTD stations
 hatt.longitude = -999; % decimal degrees; relevant for moorings or CTD stations
 hatt.mstar_site = MEXEC_G.SITE; % identifier of computer where file was created
 hatt.comment_delimiter_string = MEXEC_G.COMMENT_DELIMITER_STRING;
-hatt.comment = hatt.comment_delimiter_string; %start with a single delimiter, in order to always be able to append
+hatt.comment = ''; %append as processing steps are performed

@@ -49,7 +49,7 @@ doneco.celltm = contains(h.comment, '# celltm_date');
 
 %reapply any hand edits (TBA: adding a flag of 7 (despiked) where points are
 %removed***)
-[d, comment] = apply_guiedits(d, 'scan', edfilepre, 0.1);%, [2 7]);
+[d, comment] = apply_guiedits(d, 'scan', pfiles.ctd_editsrecords, 0.1);%, [2 7]);
 if ~isempty(comment)
     h.comment = [h.comment comment];
     disp('re-applied manual edits')
@@ -71,7 +71,7 @@ if ~isempty(comment)
 end
 
 %fill in some fields we may be missing
-ddu = ['days since ' num2str(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)) '-01-01 00:00:00'];
+ddu = ['days since ' MEXEC_G.data_time_origin_string];
 d.dday = m_commontime(d,'time',h,ddu);
 h.fldnam = [h.fldnam 'dday']; h.fldunt = [h.fldunt ddu]; h.fldserial = [h.fldserial ' '];
 
@@ -88,7 +88,7 @@ if co.dpoff_calc>0
         warning('no deck interval at start of this cast? check')
         keyboard
         co.dpoff = input(sprintf('enter deck pressure offset (dbar) to be added to pressures for cast %s    ',stn_string));
-        warning('add to opt_cruise file under opt1 = ''ctd_proc'', opt2 = ''raw_corrs''')
+        warning('add to opt_cruise file under opt1 = ''ctd_proc'', opt2 = ''raw_edits_corrs''')
     elseif median(d.press(iid))>0.3
         warning('calculated deck pressure offset > 0.3; check')
         keyboard
@@ -210,10 +210,6 @@ if co.doturbV
     h.fldnam{strcmp('turbidityV',h.fldnam)} = 'turbidity';
     d = orderfields(d,h.fldnam);
 end
-
-%save record of corrections applied, so we don't have to parse it from the
-%comment string each time***
-MEXEC_G.doneco(stn) = doneco;
 
 %%%%% user sensor calibrations (based on discrete sample data) %%%%%
 opt1 = 'ctd_proc'; opt2 = 'ctd_cals'; run(MEXEC_G.opt_cruise)

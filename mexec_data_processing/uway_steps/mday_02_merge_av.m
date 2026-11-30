@@ -1,7 +1,7 @@
 function mday_02_merge_av(datatype, ddays, mtable, varargin)
 % mday_02_merge_av(datatype, ddays, mtable)
 %
-% ddays is decimal days since MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN
+% ddays is decimal days since start of MEXEC_G.data_time_origin_string
 % merge data from multiple inputs/instruments
 
 if nargin>3
@@ -114,7 +114,7 @@ if regrid
         [d, h] = mday_02_calculations(d, h, 'pre', datatype, gvars, ngvars, source{fno}, gmethod, ddays);
 
         %grid
-        tgvar = sprintf('time_s_%d',MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1));
+        tgvar = sprintf('time_s_%d',str2double(MEXEC_G.data_time_origin_string(1:4)));
         tic; dg = grid_profile(d, tgvar, tg, gmethod, opts); toc
         dg = table2struct(dg,'ToScalar',true);
         if ~sum(strcmp(gmethod,'meannum'))

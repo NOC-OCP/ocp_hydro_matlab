@@ -1,5 +1,5 @@
 function samp_process(ptlist, varargin)
-% function samp_process(ptlist, 'restartsam', [0], 'restartusam', [0])
+% function samp_process(ptlist, 'restartnsam', [0], 'restartusam', [0])
 %
 % wrapper script for loading and processing sample data, from both Niskins
 % and underway 
@@ -12,7 +12,7 @@ function samp_process(ptlist, varargin)
 %
 % to restart sam_*_all.nc file before loading all available parameter
 %   types:   
-% samp_process('all', 'restartsam', 1)
+% samp_process('all', 'restartnsam', 1)
 %
 % to load just inorganic carbon (dic, talk, ph) data and add to existing
 %   sam_*_all.nc file: 
@@ -44,48 +44,17 @@ if ~isempty(a)
     ptlist = intersect(params,ptlist);
 end
 
-opt1 = 'samp_proc'; opt2 = 'samp_infiles'; run(MEXEC_G.opt_cruise)
-stn_string = '*';
 opt1 = 'setup'; opt2 = 'pfiles'; run(MEXEC_G.opt_cruise)
+opt1 = 'samp_proc'; opt2 = 'samp_infiles'; run(MEXEC_G.opt_cruise)
 
-restartsam = 0; restartusam = 0;
+restartnsam = exist(pfiles.samp_ctd,'file'); 
+restartusam = exist(pfiles.samp_uway,'file');
 if nargin>1
     for no = 1:2:length(varargin)
         eval([varargin{no} ' = varargin{no+1};']);
     end
 end
-if ~exist(pfiles.samp_ctd,'file')
-    restartsam = 1;
-end
-if ~exist(pfiles.samp_uway,'file')
-    restartusam = 1;
-end
-%if specified, restart sam_ file and populate with CTD, and samu_ file and
-%populate with underway data
-if restartsam
-    %delete sam_*_all file
-    if exist(pd.samc,'file')
-        warning('deleting sam file: %s in 1 s',pd.samc)
-        pause(1)
-        delete(pd.samc)
-    end
-    %find list of stations available
-    d = dir(pfiles.ctd_nisk);
-    f = split(pfiles.ctd_nisk,'*');
-    stns = cellfun(@(x) str2double(replace(replace(x,f{1},''),f{2},'')), {d.name});
-    ctd_process(stns, 'niskins')
-end
-if restartusam
-    %delete sam_ucsw file
-    if exist(pd.samu,'file')
-        warning('deleting underway sam file: %s in 1 s',pd.samu)
-        pause(1)
-        delete(pd.samu)
-    end
-    uway_process('samples')
-    s = readtable(uway_sample_log_file); %the equivalent of a .bl file
-    %rename, merge on data from surface_ocean***
-end
+sam_init(restartnsam, restartusam)
 
 %now start loading parameter data
 for pno = 1:size(ptlist,1)

@@ -7,7 +7,6 @@ function mfir_to_sam(stn)
 % formerly mfir_04
 
 m_common
-opt1 = 'setup'; opt2 = 'mstar'; run(MEXEC_G.opt_cruise)
 opt1 = 'setup'; opt2 = 'pfiles'; run(MEXEC_G.opt_cruise)
 if ~exist(pfiles.ctd_nisk,'file')
     warning('no bottle firing file for %s',f)

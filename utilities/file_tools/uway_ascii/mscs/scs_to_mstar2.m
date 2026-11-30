@@ -50,7 +50,7 @@ for no = 1:length(names)
         %opt1 = 'ship'; opt2 = 'datasys_best'; MEXEC_G.mcruise
         %data.(names{no}) = 86400*(data.(names{no}) + uway_torg - datenum(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN));
         %vunits{no} = 'seconds';
-        [data.(names{no}),vunits{no}] = m_commontime(data.(names{no}),'datenum',MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN);
+        [data.(names{no}),vunits{no}] = m_commontime(data.(names{no}),'datenum',MEXEC_G.data_time_origin_string);
     end
 end
 units = vunits;

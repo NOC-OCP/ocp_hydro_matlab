@@ -55,7 +55,8 @@ if strcmp(cast_select,'list')
 end
 
 m_common
-opt1 = 'adcp_proc'; opt2 = 'sadcp_files'; run(MEXEC_G.opt_cruise)
+opt1 = 'adcp_proc'; opt2 = 'sadcp_stnav'; run(MEXEC_G.opt_cruise)
+opt1 = 'adcp_proc'; opt2 = 'infiles'; run(MEXEC_G.opt_cruise)
 opt1 = 'setup'; opt2 = 'pfiles'; run(MEXEC_G.opt_cruise)
 
 %get start and end times
@@ -109,8 +110,6 @@ else
         end
     end
     % check that the number of vmadcp profiles in ctd cast is not too small
-    cfg.stnstr=stn_string;
-    opt1 = 'adcp_proc'; opt2 = 'ladcp_cfg'; run(MEXEC_G.opt_cruise)
     nvmadcpprf = sum(mt);
     if nvmadcpprf < min_nvmadcpprf
         mwarn = ['Warning [station ' stn_string ']: Number of vmADCP profiles (' num2str(nvmadcpprf) ') is less than minimum (' num2str(min_nvmadcpprf) ')'];
@@ -132,8 +131,6 @@ else
         fmsk = np < min_nvmadcpbin;
         d.(h.fldnam{5})(fmsk,mt) = NaN;
         d.(h.fldnam{6})(fmsk,mt) = NaN;
-        uadcp_aux2 = d.(h.fldnam{5})(:,mt);
-        vadcp_aux2 = d.(h.fldnam{6})(:,mt);
     end
 
     %throw a warning if the watertrack reference layer (bins 2:10) is too
@@ -164,11 +161,6 @@ end
 
 mfsave(pfiles.sadcp_av,da,ha); 
 
-if docf
-    [~,to] = timeunits_mstar_cf(h.fldunt{strcmp('decday',h.fldnam)});
-else
-    to = h.data_time_origin;
-end
 %file for ladcp
 if strcmp(MEXEC_G.datatypes.ladcp,'ix') && sum(mt)>1
     % CV 2018/11/17: edit to get the right variable names and time for LDEO_IX_12

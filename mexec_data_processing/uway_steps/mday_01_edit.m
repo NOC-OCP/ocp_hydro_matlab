@@ -18,7 +18,7 @@ function didedits = mday_01_edit(abbrev, ydays, mtable)
 % revised ylf sd025 and dy181
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
+yr = str2double(MEXEC_G.data_time_origin_string(1:4));
 didedits = 0;
 
 %definitions
@@ -39,7 +39,7 @@ streamtype = mtable.paramtype{ii(1)};
 %limit to specified ydays
 if ~isempty(ydays)
     ddays = ydays-1;
-    uo = sprintf('days since %d-01-01 00:00:00',MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN);
+    uo = sprintf('days since %d-01-01 00:00:00',yr);
     dd = m_commontime(d, 'time', h, uo);
     m = ismember(floor(dd),ddays);
     d = struct2table(d);
@@ -98,7 +98,7 @@ if exist('badtimes','var') && exist('tsgpumpvars','var') && ~isempty(badtimes) &
     end
 end
 %***xducer offset?
-timestring = sprintf('days since %d-01-01 00:00:00',MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1));
+timestring = sprintf('days since %d-01-01 00:00:00',yr);
 d.dday = m_commontime(d, 'time', h, timestring);
 if ~sum(strcmp(h.fldnam,'dday'))
     h.fldnam = [h.fldnam 'dday'];
@@ -121,7 +121,7 @@ end
 if handedit
     ddays = ydays-1;
     btol = 0.5/86400; %1/2 s
-    edfile = fullfile(fileparts(otfile),'editlogs',[abbrev '_' mcruise]);
+    edfile = fullfile(fileparts(otfile),'editlogs',[abbrev '_' MEXEC_G.mcruise]);
     [d, h] = uway_edit_by_day(d, h, edfile, ddays, btol, vars_to_ed);
 end
 
@@ -207,7 +207,7 @@ depvars = union(union(depbtvar,depsfvar),depvar);
 opt1 = 'uway_proc'; opt2 = 'datasys_best'; run(MEXEC_G.opt_cruise)
 ii = find(strcmp(default_navstream,mtable.tablenames));
 ii = ii(1);
-navfile = fullfile(MEXEC_G.mexec_data_root, mtable.mstardir{ii}, [mtable.mstarpre{ii} '_' mcruise '_all_raw.nc']); %in case edt is not made yet, depending on order in list
+navfile = fullfile(MEXEC_G.mexec_data_root, mtable.mstardir{ii}, [mtable.mstarpre{ii} '_' MEXEC_G.mcruise '_all_raw.nc']); %in case edt is not made yet, depending on order in list
 if exist(navfile,'file')
     [dn,hn] = mload(navfile,'/');
     latstr = munderway_varname('latvar', hn.fldnam, 1, 's');

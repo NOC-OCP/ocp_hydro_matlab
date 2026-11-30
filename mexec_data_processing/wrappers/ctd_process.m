@@ -86,20 +86,17 @@ end
 stns = stns(:)'; %needs to be row vector for loop
 
 if dostep.load
-    stns_all = stns;
+    opt1 = 'samp_proc'; opt2 = 'samp_infiles'; run(MEXEC_G.opt_cruise)
+    if ~exist(infiles.nisk_samp_flags,'file')
+        %set up file for concatenated .bl scans
+        mfir_00_init
+    end
     for stn = stns
         %read in sbe .cnv data to mstar
-        out = msbe_01_load(stn);
-        if isfield(out,'split_stns')
-            stns_all = union(stns_all, out.split_stns);
-            %a yo-yo cast will at most have bottle data from the last cast
-            mfir_01_load(out.split_stns(end))
-        else
-            mfir_01_load(stn)
-        end
+        msbe_01_load(stn)
+        %also add .bl data to combined .csv
+        mfir_01_concat(stn)
     end
-    %subsequently, loop through stations including any yo-yos divided above
-    stns = stns_all(:)';
 end
 
 if dostep.edit
@@ -154,7 +151,8 @@ if dostep.profile
 
     for stn = stns
         %make the down- and upcast pressure profiles (2 dbar grid)
-        mctd_04_profile(stn)
+        %and the fir (niskin firing) file
+        mctd_04_profile_fir(stn)
     end
 
     if dostep.compile
@@ -171,14 +169,6 @@ if dostep.profile
         end
     end
 
-end
-
-if dostep.average || dostep.profile
-    %bottle firing data into .fir file, if there is one (uses 1 hz and
-    %2 dbar CTD data, if available)
-    for stn = stns
-        mfir_04_addctd(stn)
-    end
 end
 
 if dostep.average && dostep.load

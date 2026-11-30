@@ -27,8 +27,9 @@ if strcmp(stage,'pre')
     ddays = varargin{5};
 end
 
-tgvar = sprintf('time_s_%d',MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1));
-timestring = ['seconds since ' datestr(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN,'yyyy-mm-dd HH:MM:SS')];
+yr = str2double(MEXEC_G.data_time_origin_string(1:4));
+tgvar = sprintf('time_s_%d',yr);
+timestring = sprintf('seconds since %d-01-01 00:00:00',yr);
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%% pre %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if strcmp(stage,'pre')

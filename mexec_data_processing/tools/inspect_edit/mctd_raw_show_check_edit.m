@@ -63,7 +63,7 @@ ng = length(rppars);
 warn = 0;
 
 for gno = 1:ng
-    
+
     % for each parameter in group, plot both sensors, 1 hz dashed on top of 24 hz
     figure(gno); clf; pause(0.5)
     nr = length(rppars{gno});
@@ -96,7 +96,7 @@ for gno = 1:ng
         end
     end
     if gno==1; ax_save = ax; end
-    xlabel(t(gno),sprintf('scan (cast %s)',stn_string)); 
+    xlabel(t(gno),sprintf('scan (cast %s)',stn_string));
     title(t(gno),[rt ' ' num2str(infiles.ctd_raw_hz) ' hz (dotted 1 hz), gray dashed verticals start, bottom, end scans'])
     linkaxes(ax,'x')
 
@@ -161,56 +161,49 @@ while ~isempty(a)
 end
 
 if strcmp(a,'w')
-%save
-if exist('k_start','var') && isfinite(k_start) && k_start~=ddcs.dc_start
-    ds.dc_start = k_start;
-    ds.scan_start = d.scan(ds.dc_start);
-    ds.press_start = d.press(ds.dc_start);
-    ds.time_start = d.time(ds.dc_start);
-    [~,ds.dcr_start] = min(abs(d.scan-ds.scan_start));
-end
-
-if exist('k_end','var') && isfinite(k_end) && (~isfield(ddcs, 'dc_end') || k_end~=ddcs.dc_end)
-    ds.dc_end = k_end;
-    ds.scan_end = d.scan(ds.dc_end);
-    ds.press_end = d.press(ds.dc_end);
-    ds.time_end = d.time(ds.dc_end);
-    [~,ds.dcr_end] = min(abs(d.scan-ds.scan_end));
-end
-
-if exist('k_bot','var') && isfinite(k_bot) && k_bot~=ddcs.dc_bot
-    ds.dc_bot = k_bot;
-    ds.scan_bot = floor(d.scan(ds.dc_bot));
-    ds.press_bot = d.press(ds.dc_bot);
-    ds.time_bot = d.time(ds.dc_bot);
-    [~,ds.dcr_bot] = min(abs(d.scan-ds.scan_bot));
-end
-
-if exist('ds','var')
-    hnew.fldnam = fieldnames(ds)';
-    hnew.fldunt = repmat({' '},size(hnew.fldnam));
-    hnew.fldunt(strncmp('dc',hnew.fldnam,2)) = {'number'};
-    hnew.fldunt(strncmp('scan',hnew.fldnam,2)) = {'number'};
-    hnew.fldunt(strncmp('press',hnew.fldnam,5)) = {'dbar'};
-    opt1 = 'setup'; opt2 = 'mstar'; run(MEXEC_G.opt_cruise)
-    if docf
-        hnew.fldunt(strncmp('time',hnew.fldnam,4)) = h.fldunt(strcmp('time',h.fldnam));
-    else
-        hnew.fldunt(strncmp('time',hnew.fldnam,4)) = {'seconds'};
+    %save
+    if exist('k_start','var') && isfinite(k_start) && k_start~=ddcs.dc_start
+        ds.dc_start = k_start;
+        ds.scan_start = d.scan(ds.dc_start);
+        ds.press_start = d.press(ds.dc_start);
+        ds.time_start = d.time(ds.dc_start);
+        [~,ds.dcr_start] = min(abs(d.scan-ds.scan_start));
     end
-    hnew.comment = 'automatically detected ';
-    if isfield(ds,'dc_start'); hnew.comment = [hnew.comment 'start ']; end
-    if isfield(ds,'dc_bot'); hnew.comment = [hnew.comment 'bottom ']; end
-    if isfield(ds,'dc_end'); hnew.comment = [hnew.comment 'end ']; end
-    hnew.comment = [hnew.comment 'of cast overwritten with manual selections\n'];
 
-    MEXEC_A.Mprog = mfilename;
-    mfsave(infiled, ds, hnew, '-addvars');
-    [ddcs, hdcs]  = mloadq(infiled,'/');
-else
-    h = m_read_header(infiled); h.comment = [h.comment ' cast start/bottom/end inspected but not changed\n'];
-    ncfile.name = m_add_nc(infiled); m_write_header(infiled,h);
-end
+    if exist('k_end','var') && isfinite(k_end) && (~isfield(ddcs, 'dc_end') || k_end~=ddcs.dc_end)
+        ds.dc_end = k_end;
+        ds.scan_end = d.scan(ds.dc_end);
+        ds.press_end = d.press(ds.dc_end);
+        ds.time_end = d.time(ds.dc_end);
+        [~,ds.dcr_end] = min(abs(d.scan-ds.scan_end));
+    end
+
+    if exist('k_bot','var') && isfinite(k_bot) && k_bot~=ddcs.dc_bot
+        ds.dc_bot = k_bot;
+        ds.scan_bot = floor(d.scan(ds.dc_bot));
+        ds.press_bot = d.press(ds.dc_bot);
+        ds.time_bot = d.time(ds.dc_bot);
+        [~,ds.dcr_bot] = min(abs(d.scan-ds.scan_bot));
+    end
+
+    if exist('ds','var')
+        hnew.fldnam = fieldnames(ds)';
+        hnew.fldunt = repmat({' '},size(hnew.fldnam));
+        hnew.fldunt(strncmp('dc',hnew.fldnam,2)) = {'number'};
+        hnew.fldunt(strncmp('scan',hnew.fldnam,2)) = {'number'};
+        hnew.fldunt(strncmp('press',hnew.fldnam,5)) = {'dbar'};
+        hnew.fldunt(strncmp('time',hnew.fldnam,4)) = h.fldunt(strcmp('time',h.fldnam));
+        hnew.comment = 'automatically detected ';
+        if isfield(ds,'dc_start'); hnew.comment = [hnew.comment 'start ']; end
+        if isfield(ds,'dc_bot'); hnew.comment = [hnew.comment 'bottom ']; end
+        if isfield(ds,'dc_end'); hnew.comment = [hnew.comment 'end ']; end
+        hnew.comment = [hnew.comment 'of cast overwritten with manual selections\n'];
+        mfsave(infiled, ds, hnew, '-addvars');
+        [ddcs, ~]  = mloadq(infiled,'/');
+    else
+        h = m_read_header(infiled); h.comment = [h.comment ' cast start/bottom/end inspected but not changed\n'];
+        m_write_header(infiled,h);
+    end
 end
 
 if warn

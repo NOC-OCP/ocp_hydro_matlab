@@ -50,7 +50,7 @@ if sum(index)
     isp = strfind(st,'=');
     string = st(isp+2:end);
     dv = datevec(string,'mmm dd yyyy  HH:MM:SS');
-    timunt = sprintf('%04d-%02d-%02d %02d:%02d:%02d',dv);
+    timunt = sprintf('seconds since %04d-%02d-%02d %02d:%02d:%02d',dv);
     head(index) = [];
 end
 
@@ -263,7 +263,6 @@ h.instrument_identifier = 'ctd';
 h.dataname = 'sbe_ctd_rawdata';
 
 
-opt1 = 'setup'; opt2 = 'mstar'; run(MEXEC_G.opt_cruise) %use cf-compliant units or not?
 if savefile
     
     %get mstar filename and check it is not open
@@ -319,7 +318,7 @@ end
 [~,ia,ib] = intersect(nn(:,1),names_new,'stable');
 disc = varname(setdiff(1:length(names_new),ib));
 comment = ['not saving variables: ' sprintf('%s, ',disc{:})]; comment(end-1) = [];
-names_new = names_new(ib); varname = varname(ib);
+varname = varname(ib);
 varunits = varunits(ib); varname_long = varname_long(ib);
 data1 = data1(ib,:);
 names_new = nn(ia,2)';
@@ -340,7 +339,11 @@ for k = 1:length(varname)
     v.longname = varname_long{k};
     v.data = data1(k,:)';
     v.data(v.data == sbe_bad_flag) = nan; % set sbe bad data to nan
-    v.units = timunt;
+    if strcmp(v.name,'time')
+        v.units = timunt; %***what if timeJ rather than timeS?
+    else
+        v.units = varunits{k};
+    end
     if ~isempty(sns{k})
         v.serial = num2str(str2double(sns{k}));
     else

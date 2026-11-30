@@ -88,7 +88,7 @@ for tno = 8:9%1:length(mutv.scsfilepat)
                 opt1 = 'uway_proc'; opt2 = 'datasys_best'; MEXEC_G.mcruise
                 ii = find(strcmp(mutv.mstarpre,default_navstream)); ii = ii(1);
                 [dn,~] = mload(fullfile(MEXEC_G.mexec_data_root,mutv.mstardir{ii},[mutv.mstarpre{ii} '_' mcruise '_all_raw.nc']),'/');
-                t0 = (datenum(h,'yyyymmddHHMMSS')-datenum(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1),1,1))*3600*24;
+                t0 = (datenum(h,'yyyymmddHHMMSS')-datenum(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1),1,1))*3600*24; %***don't use datenum on strings!
             end
             t = readtable(fin,'FileType','delimitedtext','Delimiter',delim,'NumHeaderLines',numhead);
             t.time = map_ll_to_time(t.lon, t.lat, dn.lon, dn.lat, dn.time, t0);

@@ -438,7 +438,6 @@ if ~isempty(iiu)
     opt1 = 'samp_proc'; opt2 = 'tsg_sampnum'; get_cropt
     [c,ia,ib] = intersect(dsu.sampnum,tsg.sampnum);
     dsu.time = NaN+dsu.sampnum;
-    opt1 = 'mstar'; get_cropt
     if docf
         un = ['seconds since ' datestr(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN,'yyyy-mm-dd HH:MM:SS')];
     else

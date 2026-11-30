@@ -327,7 +327,7 @@ if isempty(comstring)
     elseif mergemode
         comstring = ['Variables added, merging on ' indepvar];
     else
-        comstring = ['Variables added'];
+        comstring = 'Variables added';
     end
 end
 comstring = [comstring ' at ' datestr(now,31) ' by ' MEXEC_G.MUSER];

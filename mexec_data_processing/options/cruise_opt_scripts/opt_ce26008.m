@@ -40,79 +40,34 @@ while ~foundit & ~outofopts
 
         case 'setup'
             switch opt2
-                case 'mstar'
+                case 'station_lists'
                     foundit = true;
-                    %times in mstar files changed in 2024 to CF-compliant, and
-                    %to using a constant base
-                    %(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN) for every file on a
-                    %cruise
-                    if MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)>=2024
-                        docf = 1; %units are cf-compliant and include the base, e.g. 'seconds since 2024-01-01 00:00:00'
-                    else
-                        docf = 0; %time base is given by h.data_time_origin (e.g. [2024 1 1 0 0 0]) and often differs from file to file, units are just e.g. 'seconds'
-                    end
+                    %1, 42, 48 were aborted casts; 3 was very shallow dip
+                    %to test a cable
+                    stnlists.all = [2 4:41 43:47 49:70 71:.1:71.8 72:.1:72.2]; %all CTD casts to process
+                    stnlists.stns_short = []; %no non-full-depth casts being processed (if not within ??? m of bottom, different treatment in LADCP processing)
+                    stnlists.ar7e = [4:41 43:47 49:51]; %AR7E section
+                    stnlists.km = 52:57; %KM
+                    stnlists.ta = 58:63; %TA
+                    stnlists.kgh = 64:69; %KGH
+                    stnlists.berg = 70; %iceberg not quite on KGH line?
+                    stnlists.yoyo1 = 71.0:.1:71.8;
+                    stnlists.yoyo2 = 72.0:72.2;
                 case 'm_stn_string'
                     foundit = true;
                     %CTD station/cast naming convention
                     if ~exist('stn', 'var')
                         stn = input('type stn number ');
                     end
-                    stn_string = sprintf('%03d',stn); %used for file names, default: 001, 002, etc.
-                case 'station_lists'
-                    foundit = true;
-                    %1, 42, 48 were aborted casts; 3 was very shallow dip
-                    %to test a cable
-                    stnlists.all = [2 4:41 43:47 49:82]; %all CTD casts to process
-                    stnlists.stns_short = []; %no non-full-depth casts being processed
-                    stnlists.ar7e = [4:41 43:47 49:51]; %AR7E section
-                    stnlists.km = 52:57; %KM
-                    stnlists.ta = 58:63; %TA
-                    stnlists.kgh = 64:69; %KGH
-                    stnlists.yoyo1 = 70:79;
-                    stnlists.yoyo2 = 80:82;
-                case 'summary_counts'
-                    %type of samples (from concatenated sample data file,
-                    %if available, or as listed on niskin sampling logsheet
-                    %otherwise) to group together for summary table
-                    foundit = true;
-                    %each field of samp_groups should have an entry in the
-                    %metadata_cruise_data file below
-                    samp_groups.sal = {'botpsal'};
-                    samp_groups.oxy = {'botoxy'};
-                    samp_groups.nut = {'silc', 'phos', 'totnit'}; %variable names in this group
-                    samp_groups.co2 = {'dic_ta', 'dic', 'talk', 'ph'};
-                    samp_groups.tt = {'sf6', 'cfc13'};
-                    samp_groups.pig = {'chl', 'hplc'};
-                    samp_groups.gas = {'n2o_ch4'};
-                    samp_groups.rn = {'dic14','rn'}; %
-                    samp_groups.doc = {'doc'};
-                    samp_groups.d18o = {'d18o'};
-                    samp_groups.bioo = {'ifcb_planktoscope','lugols'};
-                    samp_groups.omic = {'edna','viral'};
-                case 'metadata'
-                    foundit = true;
-                    mdc = readtable(fullfile(MEXEC_G.data_root,'collected_files','metadata_ce26008_cruise.csv'));
-                    mdd = readtable(fullfile(MEXEC_G.data_root,'collected_files','metadata_ce26008_data.csv'));
-
-                    mdd.ctd.number = sprintf('#%d stations with 24-place rosette',length(stnlists.all));
-                    mdd.ctd.comment = {'#The CTD PRS; TMP; SAL; OXY are all calibrated and good.';...
-                        '# DEPTH_TYPE   : COR';...
-                        '# DEPTH_TYPE   : rosette depth from CTDPRS + CTD altimeter range to bottom, or speed of sound-corrected ship-mounted bathymetric echosounder'...
-                        };
-                    %exch_headstr = {['#SHIP: ' mdc.ship];...
-                    % ['#Cruise: ' mdc.cruise_code '; ' mdc.project_cruise_section_tags];...
-                    % ['#Region: ' mdc.region]';...
-                    % ['#EXPOCODE: ' expocode];...
-                    % ['#OceanOps cruise ID: ' oopsid]
-                    % ['#DATES: ' mdc.start ' - ' mdc.end];...
-                    % ['#Chief Scientist: ' mdc.cs '; Co-Chief Scientist: ' mdc.ccs];...
-                    % ['#' mdc.acknowl]};
-                    %                        headstring = {['CTD,' datestr(now,'yyyymmdd') submitter]};
-                    %                        headstring = [headstring; common_headstr;
-                    %                        headstring = {['BOTTLE,' datestr(now,'yyyymmdd') submitter]};
-                    %                        headstring = [headstring; common_headstr;
-                case 'infiles'
-
+                    if stn<=70
+                        stn_string = sprintf('%03d',stn); %used for file names, default: 001, 002, etc.
+                    else
+                        stn_string = sprintf('%05.1f',stn);
+                        % %CE26008_071.cnv is a yo-yo file containing casts
+                        % %71.0:71.8; CE26008_072.cnv is a yo-yo file containing
+                        % %casts 72.0:72.2
+                        % infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_072.cnv');
+                    end
                 case 'pfiles'
                     foundit = true;
                     helptext = 'specify paths and names of processed data files (created by mexec_data_processing, and possibly used by later steps)';
@@ -159,8 +114,10 @@ while ~foundit & ~outofopts
             %sadcp data processed using CODAS or another system
             switch opt2
                 case 'sadcp_infiles'
-                    foundit = true;
-                    infiles.sadcp_all = fullfile(MEXEC_G.data_root, 'vmadcp', 'postprocessing', upper(MEXEC_G.mcruise), 'proc_editing', SADCP_inst, 'contour', [SADCP_inst '_' MEXEC_G.mcruise '.nc']);
+                    if exist('SADCP_inst','var')
+                        %produced by codas processing, used by mvad_station_av
+                        infiles.sadcp_all = fullfile(MEXEC_G.data_root, 'vmadcp', 'postprocessing', upper(MEXEC_G.mcruise), 'proc_editing', SADCP_inst, 'contour', [SADCP_inst '_' MEXEC_G.mcruise '.nc']);
+                    end
                 case 'sadcp_on_station'
                     foundit = true;
                     SADCP_inst = 'os75nb'; %***
@@ -212,22 +169,70 @@ while ~foundit & ~outofopts
             switch opt2
                 case 'ctd_infiles'
                     foundit = true;
-                    helptext = 'specify input file (e.g. .cnv file), and the original sampling frequency';
-                    if stn<=71
-                        infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.cnv', upper(MEXEC_G.mcruise), stn_string));
-                    elseif stn==80
-                        %CE26008_071.cnv is a yo-yo file containing casts
-                        %71:79; CE26008_072.cnv is a yo-yo file containing
-                        %casts 80:82
-                        infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_072.cnv');
-                    else
-                        warning('no .cnv file for stn=%d',stn)
-                        infiles.ctd_raw = 'no_file';
+                    %files that are taken as input to initial mexec
+                    %processing steps
+                    if exist('stn_string','var')
+                        %CTD .cnv and .bl files output from SBE software,
+                        %used by msbe_01_load and mfir_01_load
+                        infiles.ctd_raw_hz = 24;
+                        if stn<=70
+                            infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.cnv', upper(MEXEC_G.mcruise), stn_string));
+                            infiles.ctd_nisk = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.bl', upper(MEXEC_G.mcruise), stn_string));
+                            if stn==25
+                                %cast split over two .cnv files, 025 and 025b
+                                infiles.ctd_append.stn_strings = {'025b'};
+                                infiles.ctd_append.scan_offsets = 154152;
+                            end
+                        elseif stn==71
+                            %files CE26008_071.cnv and CE26008_072.cnv
+                            %contain casts 071.0, 071.1, ... 072.0, 072.1,
+                            %072.2. msbe_01_load produces a file for each
+                            %cast, so stn_string includes the decimal
+                            infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_071.cnv');
+                            infiles.ctd_nisk = 'no file';
+                            if stn==71
+                                %one cnv file contains 9 yo-yo casts
+                                %stn_string and end scan for each new file
+                                %to be split off one cnv file
+                                a = {'071.0' 35334;
+                                    '071.1' 63917;
+                                    '071.2' 91835;
+                                    '071.3' 121035;
+                                    '071.4' 151810;
+                                    '071.5' 180860;
+                                    '071.6' 210901;
+                                    '071.7' 242311;
+                                    '071.8' inf};
+                                infiles.ctd_split.stn_strings = a(:,1);
+                                infiles.ctd_split.end_scans = a(:,2);
+                            elseif stn==72
+                                %one cnv file contains 3 yo-yo casts
+                                infiles.ctd_split.stn_strings = {'072.0';'072.1';'072.2'};
+                                infiles.ctd_split.end_scans = {74124; 132166; inf};
+                            infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_072.cnv');
+                            infiles.ctd_nisk = 'no file';
+                            end
+                        else
+                            infiles.ctd_raw = 'no file';
+                            infiles.ctd_nisk = 'no file';
+                        end
+                        %extra step: edit header (e.g. comment, or fldserial)
+                        ctd_extra = {'h.comment = replace(replace(h.comment,''PSO: Caroline Cusack'',''PSO: Yvonne Firing'');', '', '';...
+                            'h.platform_number = ''CE26008'';','',''};
+                        if stn==22
+                            %add time since it was not exported
+                            ctd_extra = [ctd_extra;
+                                'd.time = d.scan/24;', 'time', 'seconds since 2026-07-28 15:41:17'];
+                        end
                     end
-                    infiles.ctd_raw_hz = 24;
+                    %uploaded in terminal from sbe35, used by msbe35_01
+                    infiles.sbe35 = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'SBE35', sprintf('%s_*.txt', upper(MEXEC_G.mcruise)));
+                    infiles.sbe35_stnind = -6:-4; %stnind is indices in filename sbe35file normally
+                    %containing the station number; use negative to indicate
+                    %distance from end e.g. [-6:-4] for dy113_SBE35_CTD_010.asc
                 case 'raw_edits_corrs'
                     foundit = true;
-                    sbe_ctd_coeffs %set co.hyst_oxy0 and co.pumpsNaN
+                    co = ctd_coeffs(MEXEC_G.datatypes.ctd, h.fldnam); %set co.hyst_oxy0 and co.pumpsNaN
                     %use rangelim first to exclude large spikes
                     co.rangelim.press = [-1.25 3300];
                     if stn<=45
@@ -249,9 +254,6 @@ while ~foundit & ~outofopts
                     co.despike.cond1 = [0.02 12; 0.02 12];
                     co.despike.temp2 = co.despike.temp1;
                     co.despike.cond2 = co.despike.cond1;
-                    %then mask all other vars whenever P is bad
-                    fn = setdiff(h.fldnam,{'press','scan','time','pumps','altimeter','dday'});
-                    co.badpress = cell2struct(repmat({[NaN NaN]},length(fn),1),fn);
                     %23 has an oddity where the regularly-occurring spike
                     %in oxy2 stops at the bottom stop; meanwhile on 24 it
                     %looks worse there if anything, also on 28. likely
@@ -299,9 +301,8 @@ while ~foundit & ~outofopts
                         co.despike.oxy1 = [3 24; 3 24];
                     end
                     co.despike.oxy2 = [3 24; 3 24];
-                    co.dpoff_calc = 60; %try to calculate deck pressure from first 60 s of record, when it is assumed to be stable on deck
-                    co.dpoff_checked = [(72:79)', repmat(0.278,8,1);... %use dpoff from cast 71 for all yos in this set
-                        [81;82], repmat(0.274,2,1)]; %use dpoff from cast 80 for all yos in this set
+                    co.dpoff_checked = [(71.1:.1:71.8)', repmat(0.278,8,1);... %use dpoff from cast 71 for all yos in this set
+                        [72.1;72.22], repmat(0.274,2,1)]; %use dpoff from cast 80 for all yos in this set
                     co.dooxy1V = 0; co.dooxy2V = 0; %don't recalculate oxy from V (set to 1 or 2 to recalculate using temp1 or temp2)
                     %set re_dooxyhyst = 1 to (re)do the oxygen hysteresis correction:
                     % if a correction was already applied in SBE processing,
@@ -316,21 +317,6 @@ while ~foundit & ~outofopts
                     % number of seconds to shift oxygen earlier, based on delay in membrane response (varies from 1-8 S partially depending on temperature)
                     co.oxy_align = 1.5; %make upcast oxy(potemp) line up with downcast
                     co.doturbV = 0; %don't recalculate turbidity from V
-            end
-            switch opt2
-                case 'nisk_infiles'
-                    foundit = true;
-                    infiles.ctd_nisk = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.bl', upper(MEXEC_G.mcruise), stn_string));
-                    helptext = 'specify input .bl or .btl files using stn_string';
-            end
-            switch opt2
-                case 'sbe35_infiles'
-                    foundit = true;
-                    infiles.sbe35 = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'SBE35', sprintf('%s_*.txt', upper(MEXEC_G.mcruise)));
-                    %stnind is indices in filename sbe35file normally
-                    %containing the station number; use negative to indicate
-                    %distance from end e.g. [-6:-4] for dy113_SBE35_CTD_010.asc
-                    stnind = -6:-4;
                 case 'sbe35_irreguar_parse'
                     foundit = true;
                     %deal with combined file(s)
@@ -349,39 +335,6 @@ while ~foundit & ~outofopts
                     %no defaults
             end
             switch opt2
-                case 'ctd_raw_extra'
-                    foundit = true;
-                    extrasource = []; split_castnos_scans = []; append_stn_strings = [];
-                    if stn==22
-                        %add time since it was not exported
-                        extrasource = {'d.time = d.scan/24;'};
-                        extravars = {'time'; 'seconds since 2026-07-28 15:41:17'};
-                    elseif stn==25
-                        %cast split over two files, 025 and 025b
-                        append_stn_strings = {'025b'};
-                        append_scan_offsets = 154152;
-                    elseif stn==71
-                        %one file contains 8 yo-yo casts (71-79)
-                        split_castnos_scans = {'071' 35334;
-                            '072' 63917;
-                            '073' 91835;
-                            '074' 121035;
-                            '075' 151810;
-                            '076' 180860;
-                            '077' 210901;
-                            '078' 242311;
-                            '079' inf};
-                    elseif stn==80
-                        %one file contains 3 yo-yo casts (80-82)
-                        split_castnos_scans = {'080' 74124;
-                            '081' 132166;
-                            '082' inf};
-                    end
-                case 'cnv_header_edits'
-                    foundit = true;
-                    h.comment = replace(h.comment,'PSO: Caroline Cusack','PSO: Yvonne Firing');
-                case 'metadata_edits'
-                    add_stns_depths_times = []; %add or replace in list
                 case 'ctd_cals'
                     foundit = true;
                     co.docal.temp = 0; %do not apply any user calibration to temp
@@ -461,8 +414,10 @@ while ~foundit & ~outofopts
                     edit_vars_exclude = [edit_vars_exclude 'par_corrected']; %this seems to be identically 0 so don't bother
                 case 'nisk_numbers'
                     foundit = true;
-                    niskin_number = [1:24]'; %replace with S/N, bedford number, etc.
-                    niskin_pos = [1:24]'; %position on firing carousel
+                    nisknum_all = (0:24)'; %replace with S/N, bedford number, etc.
+                    niskpos_all = (0:24)'; %position on firing carousel
+                    [~,ia,ib] = intersect(data.niskin_position,niskpos_all);
+                    data.niskin_number(ia) = nisknum_all(ib);
                 case 'fir_fill'
                     foundit = true;
                     firmethod = 'medint';
@@ -476,76 +431,71 @@ while ~foundit & ~outofopts
 
         case 'samp_proc'
             switch opt2
-                case 'samp_nisk_infiles'
-                    foundit = true;
-                    ft = {'1 no info';
-                        '2 no problems noted';
-                        '3 leaking';
-                        '4 did not trip correctly';
-                        '5 not reported';
-                        '7 unknown problem';
-                        '9 samples not drawn'}; %***
-                    if ~MEXEC_G.quiet
-                        fprintf(1,'using WOCE Niskin flags: \n%s',ft{:})
-                    end
-                    infiles.ctd_nisk_flags = fullfile(MEXEC_G.data_root, 'bottle_samples', 'LOGS', 'niskin_samples_log_ce26008.csv'); %flags from sampling logsheet (leaks or misfires)
-                    f = readtable(infiles.ctd_nisk_flags,'Delimiter',',');
-                    f = f(f.statnum==stn,:);
-                    [~,ia,ib] = intersect(position,f.position,'stable');
-                    niskin_flag(ia) = f.niskin_flag(ib);
+                case 'nisk_flags'
                     niskin_flag(position==3) = 4; %latch does not release
                 case 'samp_infiles'
                     foundit = true;
                     helptext = 'set list of files to load for a particular samtyp, and set sopts to specify how to read in csv/spreadsheet files';
-                    %how to read in csv/spreadsheet files
+                    %nisk_samp_flags file is a spreadsheet or .csv created
+                    %by mfir_00_init and updated by the user based on niskin
+                    %sampling logsheets, as well as by mfir_01_concat
+                    infiles.nisk_samp_flags = fullfile(MEXEC_G.data_root, 'bottle_samples', 'niskin_samples_log_ce26008.csv'); %flags from sampling logsheet (leaks or misfires)
+                    %uway_samp_flags file is a spreadsheet or .csv created
+                    %by user and includes columns for date, time, parameter
+                    %sampled, and flag
+                    infiles.uway_samp_flags = fullfile(MEXEC_G.data_root,'bottle_samples','uway_samples_log_ce26008.csv');
+                    infiles.uway_samp_flags_cols = {'sampler','date','time','sample','bottleLabel','notes'};
+                    infiles.uway_samp_flags_parse = {'d.sampnum = (2026*1e4+d.date)*1e4 + d.time;';...
+                        'd.sample = cellfun(@(x) replace(x,''salt'',''botpsal'');'};
                     sopts.remove_empty_cols = 1;
-                    infiles.uway_log = fullfile(MEXEC_G.data_root,'bottle_samples','uway_sample_log.csv');
-                    switch samtyp
-                        case 'ulog'
-                        case 'chl'
-                        case 'oxy'
-                            files = {fullfile(MEXEC_G.MDIRLIST.M_BOT_OXY,'Oxygen_concentration_calculation_worksheet_final.xlsx')};
-                            sopts.numhead = 9;
-                            %force column names and types
-                            ct = {'statnum','double';...
-                                'position','double';...
-                                'd','char';...
-                                'botno','char';...
-                                'botvol25','double';...
-                                'blank_titre','double';...
-                                'vol_std','double';...
-                                'std_titre','double';...
-                                'fix_temp','double';...
-                                'bot_vol_tfix','double';...
-                                'sample_titre','double';...
-                                'iodatemol','double';...
-                                'n_o2','double';...
-                                'conc_o2','double';...
-                                'notes','char'};
-                            sopts.VariableNames = ct(:,1)';
-                            sopts.VariableTypes = ct(:,2)';
-                            sopts.sheets = 1:15;
-                        case 'sal'
-                            %files = {dir(fullfile(MEXEC_G.MDIRLIST.M_BOT_SAL,'portasal*.csv')).name};
-                            %files = cellfun(@(x) fullfile(MEXEC_G.MDIRLIST.M_BOT_SAL,x),files,'UniformOutput',false);
-                            files = {fullfile(MEXEC_G.MDIRLIST.M_BOT_SAL,'sal_all.csv')};
-                            ct = {'bottle_no','char';...
-                                'reading1','double';...
-                                'reading2','double';...
-                                'reading3','double';...
-                                'reading4','double';...
-                                'cellT','double';...
-                                'sampnum','double';...
-                                'runtime','char';...
-                                'notes','char'};
-                            sopts.VariableNames = ct(:,1)';
-                            sopts.VariableTypes = ct(:,2)';
-                            sopts.numhead = 4;
-                        case 'nut'
-                        case 'co2'
-                        case 'cfc'
-                        case 'doc'
-                        case 'iso'
+                    if exist('samtyp','var')
+                        switch samtyp
+                            case 'ulog'
+                            case 'chl'
+                            case 'oxy'
+                                files = {fullfile(MEXEC_G.MDIRLIST.M_BOT_OXY,'Oxygen_concentration_calculation_worksheet_final.xlsx')};
+                                sopts.numhead = 9;
+                                %force column names and types
+                                ct = {'statnum','double';...
+                                    'position','double';...
+                                    'd','char';...
+                                    'botno','char';...
+                                    'botvol25','double';...
+                                    'blank_titre','double';...
+                                    'vol_std','double';...
+                                    'std_titre','double';...
+                                    'fix_temp','double';...
+                                    'bot_vol_tfix','double';...
+                                    'sample_titre','double';...
+                                    'iodatemol','double';...
+                                    'n_o2','double';...
+                                    'conc_o2','double';...
+                                    'notes','char'};
+                                sopts.VariableNames = ct(:,1)';
+                                sopts.VariableTypes = ct(:,2)';
+                                sopts.sheets = 1:15;
+                            case 'sal'
+                                %files = {dir(fullfile(MEXEC_G.MDIRLIST.M_BOT_SAL,'portasal*.csv')).name};
+                                %files = cellfun(@(x) fullfile(MEXEC_G.MDIRLIST.M_BOT_SAL,x),files,'UniformOutput',false);
+                                files = {fullfile(MEXEC_G.MDIRLIST.M_BOT_SAL,'sal_all.csv')};
+                                ct = {'bottle_no','char';...
+                                    'reading1','double';...
+                                    'reading2','double';...
+                                    'reading3','double';...
+                                    'reading4','double';...
+                                    'cellT','double';...
+                                    'sampnum','double';...
+                                    'runtime','char';...
+                                    'notes','char'};
+                                sopts.VariableNames = ct(:,1)';
+                                sopts.VariableTypes = ct(:,2)';
+                                sopts.numhead = 4;
+                            case 'nut'
+                            case 'co2'
+                            case 'cfc'
+                            case 'doc'
+                            case 'iso'
+                        end
                     end
                 case 'samp_file_parse'
                     foundit = true;
@@ -591,14 +541,8 @@ while ~foundit & ~outofopts
                     rc.sbe35 = 0; %no threshold but if set to 1, check ascii file download quality (rarely necessary)
                 case 'samp_flags'
                     foundit = true;
-                    ft = {'1 = sample drawn but analysis not received';
-                        '2 = acceptable';
-                        '3 = questionable';
-                        '4 = bad';
-                        '5 = not reported';
-                        '6 = mean of duplicates';
-                        '9 = sample not drawn'};
                     if ~MEXEC_G.quiet || (exist('helpmode','var') && helpmode)
+                        ft = flag_conventions('woce','samp');
                         fprintf(1,'WOCE flags: \n%s', ft{:})
                     end
                     %***these should be set using gui and editlogs and

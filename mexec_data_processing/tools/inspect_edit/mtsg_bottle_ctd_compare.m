@@ -49,7 +49,7 @@ if reload_cal
     %load sample data, convert to dday
     bsal = 0; bchl = 0;
     bdelay = 1/1440; %delay bottles by 1 min to allow for delay between bottle being drawn and passing through TSG? ***option?
-    tud = ['days since ' MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1) '-01-01 00:00:00'];
+    tud = ['days since ' str2double(MEXEC_G.data_time_origin_string(1:4)) '-01-01 00:00:00'];
     if exist(salfile,'file')
         [dbs, hbs] = mload(salfile,'/');
         dbs.dday = m_commontime(dbs, 'time', hbs, tud)-bdelay;

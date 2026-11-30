@@ -6,7 +6,7 @@ function uway_process(dates, varargin)
 %   runs through loading, automatic editing of raw data, and averaging,
 %   merging, and editing of combined data, either for all available 
 %    dates can be either an Nx1 vector of decimal days
-%   (dates since the start of the year in MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN)
+%   (dates since the start of the year in MEXEC_G.data_time_origin_string)
 %   or a Nx6 vector of [yyyy mm dd HH MM SS]
 % NOT WORKING: uway_process(dates, mstar_prefix, 'reload_uway', 0); %processes, for
 %   mstar_prefix files, days starting from already-loaded raw files and
@@ -26,11 +26,11 @@ function uway_process(dates, varargin)
 m_common
 
 if size(dates,2)==6
-    ddays = datenum(dates)-datenum(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1),1,1);
+    ddays = datenum(dates)-datenum([str2double(MEXEC_G.data_time_origin_string(1:4)) 1 1 0 0 0]);
 elseif size(dates,2)==1
     ddays = dates;
 elseif isempty(dates)
-    ddays = datenum(now)-datenum(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1),1,1)-1;
+    ddays = datenum(now)-datenum([str2double(MEXEC_G.data_time_origin_string(1:4)) 1 1 0 0 0]);
 else
     error('dates must be either Nx1 vector of decimal days or Nx6 vector of [yyyy mm dd HH MM SS]')
 end

@@ -29,7 +29,9 @@ if exist('f','var') && isfield(f,'subdir') && (~isfield(f,'res') || length(f.res
         ps.botfac = 0;
     end
     if ismember('SADCP',s(2:end))
+        %preferred SADCPinst
         opt1 = 'adcp_proc'; opt2 = 'sadcp_stnav'; run(MEXEC_G.opt_cruise)
+        %file containing averaged SADCP data for this station
         opt1 = 'setup'; opt2 = 'pfiles'; run(MEXEC_G.mcruise)
         f.sadcp = pfiles.sadcp_stnav;
         ps.sadcpfac = 1;

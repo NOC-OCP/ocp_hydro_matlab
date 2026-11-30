@@ -69,4 +69,5 @@ h.fldunt = {};
 for no = 1:length(h.fldnam)
     h.fldunt{no} = unin.(h.fldnam{no});
 end
+h.fldunt{strcmp('decday',h.fldnam)} = ['days since ' MEXEC_G.data_time_origin_string];
 h.comment = ['loaded from ' fnin ' on ' datestr(now)];

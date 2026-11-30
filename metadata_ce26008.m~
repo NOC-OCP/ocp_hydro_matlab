@@ -1,0 +1,36 @@
+mdc.cruise = 'ce26008';
+mdc.ship = 'R/V Celtic Explorer';
+mdc.tags = 'GO-SHIP AR7E; AR07E; AR7E-2026';
+mdc.region = 'subpolar North Atlantic';
+mdc.start = '20260723';
+mdc.end = '20260811';
+mdc.expocode = '54CE20260723';
+mdc.oops_id = '';
+mdc.CS = 'Y. Firing (NOC)';
+mdc.coCS = 'M. Clark (NOC)';
+mdc.acknowl = 'Supported by ';
+
+
+type, who, status, comment
+ctd, Y. Firing (NOC), final,
+ctd_dep, Y. Firing (NOC), final, depth from CTDPRS + CTD altimeter range to bottom, ***
+bot_sal, Y. Firing (NOC), final, SSW batch P168
+bot_oxy, R. Chu (University of Southampton), final,
+bot_nuts, L. Marx (Rost Marine Research Institute) and E. Mawji (NOC), preliminary,
+bot_co2, P. Brown (NOC), preliminary,
+bot_tt, E. Jeansson (NORCE), preliminary,
+bot_doc, E. Garcia-Martin (NOC), not yet analysed,
+bot_pig, E. Garcia-Martin (NOC) and A. Ferreira (MARE), not yet analysed,
+bot_d18o, H. Theetaert (VLIZ), not yet analysed,
+bot_gas, H. Theetaert (VLIZ), not yet analysed,
+bot_dic14, N. Casacuberta Arola (), not yet analysed,
+bot_rn, N. Casacuberta Arola (), not yet analysed,
+bot_bioo, S. Clayton (NOC) and A. Ferreira (MARE), not yet analysed,
+bot_omic, S. Clayton (NOC) and A. Tsiola (HCMR), not yet analysed,
+gas, H. Theetaert (VLIZ), preliminary, 
+tsg, Y. Firing (NOC), final, 
+met, Y. Firing (NOC), final, 
+nav, Y. Firing (NOC), final, 
+bathy, Y. Firing (NOC), preliminary,
+ladcp, E. Daly (MI) and Y. Firing (NOC), final,
+suna, E. Daly (MI), preliminary,

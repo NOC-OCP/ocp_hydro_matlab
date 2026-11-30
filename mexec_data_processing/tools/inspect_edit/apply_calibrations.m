@@ -121,7 +121,7 @@ for pno = 1:length(params)
             end
         end
         if contains(calf,'dday') && ~isfield(d0,'dday')
-            ddu = ['days since ' num2str(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)) '-01-01 00:00:00'];
+            ddu = ['days since ' MEXEC_G.data_time_origin_string(1:4) '-01-01 00:00:00'];
             d0.dday = m_commontime(d0, 'time', h0, ddu);
         end
 

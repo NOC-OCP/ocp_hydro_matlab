@@ -29,6 +29,9 @@ function sdata = sal_from_salinometer(sdata)
 %     end
 % end
 
+m_common
+yr = str2double(MEXEC_G.data_time_origin_string(1:4));
+
 calcsal = 1;
 if calcsal
     %add option to fill in information about cellt or Bath Temp and k15 from header***
@@ -134,7 +137,7 @@ if calcsal
         subplot(211)
         st = ds_sal.k15*2;
         if sum(strcmp(salin_off_base,'sampnum_run'))
-            x = ds_sal.runtime - datenum(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN);
+            x = m_commontime(ds_sal.runtime,'datnum',MEXEC_G.data_time_origin_string);
             plot(x,st-ds_sal.runavg,'oc'); hold on
             disp('cyan o: all sample averages recorded')
             ist = 1;
@@ -302,7 +305,7 @@ msam_add_to_samfile('sal')
 %get TSG samples, figure out times: either -dddhhmm (where ddd is
 %year-day starting at 1), or yyyymmddhhmm, or mmddhhmm
 ii = find(d.sampnum>=1e6 & d.sampnum<1e7);
-d.sampnum(ii) = d.sampnum(ii) + MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)*1e8;
+d.sampnum(ii) = d.sampnum(ii) + str2double(MEXEC_G.data_time_origin_string(1:4))*1e8;
 iiu = find(d.sampnum<0 | d.sampnum>=1e6);
 if ~isempty(iiu)
 
@@ -323,12 +326,11 @@ if ~isempty(iiu)
         jjj = str2num(s(:,1:3));
         HH = str2num(s(:,4:5));
         MM = str2num(s(:,6:7));
-        tsg.dnum(ii) = datenum(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1),1,1) + jjj-1 + (HH+MM/60)/24;
+        tsg.dnum(ii) = datenum(yr,1,1) + jjj-1 + (HH+MM/60)/24;
     end
     opt1 = 'samp_proc'; opt2 = 'tsg_sampnum'; run(MEXEC_G.opt_cruise)
     [c,ia,ib] = intersect(dsu.sampnum,tsg.sampnum);
     dsu.time = NaN+dsu.sampnum;
-    opt1 = 'setup'; opt2 = 'mstar'; run(MEXEC_G.opt_cruise)
     timunt = ['seconds since ' MEXEC_G.data_time_origin_string];
     dsu.time(ia) = m_commontime(tsg.dnum(ib),'datenum',timunt);
     if sum(isnan(dsu.time))>0
@@ -457,6 +459,8 @@ for kvar = 2:length(fn)
 end
 
 %write
+keyboard
+%use mfsave! fix time units too
 timestring = ['[' sprintf('%d %d %d %d %d %d',MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN) ']'];
 %--------------------------------
 MEXEC_A.MARGS_IN_1 = {

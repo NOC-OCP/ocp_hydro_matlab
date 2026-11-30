@@ -34,7 +34,7 @@ mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 if nargin>0
     stations_to_reload = varargin{1};
 end
-timestring = ['seconds since ' datestr(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN,'yyyy-mm-dd HH:MM:SS')];
+timestring = ['seconds since ' MEXEC_G.data_time_origin_string];
 
 %variables, units, how to group samples for counting
 %names, units, fill values, table headers, formats for printing to table

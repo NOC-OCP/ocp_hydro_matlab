@@ -163,7 +163,7 @@ end
 
     %shift tsg sampnum times if using >0 method
     ii = find(ds_sal.sampnum>1000e8);
-    ds_sal.sampnum(ii) = ds_sal.sampnum(ii)-MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)*1e8;
+    ds_sal.sampnum(ii) = ds_sal.sampnum(ii)-str2double(MEXEC_G.data_time_origin_string(1:4))*1e8;
 
     % flags
 if ~sum(strcmp(sdata.Properties.VariableNames,'flag'))

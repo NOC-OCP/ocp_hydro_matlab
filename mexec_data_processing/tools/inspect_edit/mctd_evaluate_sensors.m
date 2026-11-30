@@ -103,7 +103,7 @@ for no = 1:length(snfs)
         warning('filling NaNs in %s S/N',snfs{no})
     end
 end
-ddu = ['days since ' num2str(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)) '-01-01 00:00:00'];
+ddu = ['days since ' MEXEC_G.data_time_origin_string(1:4) '-01-01 00:00:00'];
 if strcmp(h.fldunt(strcmp([udstr 'time'],h.fldnam)),ddu)
     d.([udstr 'dday']) = d.([udstr 'time']);
 else

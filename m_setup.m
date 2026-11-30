@@ -35,11 +35,11 @@ function m_setup(varargin)
 %        mexec_processing_scripts verbose, 2 to minimise intermediate
 %        output to screen
 %
-%  note: m_setup is not necessary if you only want to use mexec tools to
-%    read/parse mexec-format files (e.g. use mload or mloadq, m_commontime
-%    or timeunits_mstar_cf); if not reading in raw data/writing
-%    mexec-processed files, simply add ocp_hydro_matlab and its
-%    subdirectories to your path
+%  note: m_setup is necessary for reading in raw data and outputting
+%  mexec-processed files, but if you only want to use mexec tools to
+%  read/parse existing mexec-format files (e.g. mload, mloadq,
+%  m_commontime), just add ocp_hydro_matlab and its subdirectories to your
+%  path
 %
 
 clear MEXEC_G
@@ -48,17 +48,12 @@ global MEXEC_G
 %defaults that can be overwritten by input structure: what are we
 %processing, and where?
 MEXEC_G.mcruise='ce26008'; 
-%MEXEC_G.mcruise = 'dy214';
-%MEXEC_G.mcruise = 'mdexp1';
-MEXEC_G.data_time_origin_string = '2026-01-01 00:00:00'; %yyyy-MM-dd HH:mm:SS, usually midnight on 1 Jan of the start year of the cruise. do not change once processing for a given cruise has started!
-MEXEC_G.SITE_suf = 'atnoc'; % common suffixes 'atsea', 'athome', '', etc.
-%MEXEC_G.SITE_suf = 'test';
+MEXEC_G.opt_cruise = ['opt_' MEXEC_G.mcruise '.m']; %change temporarily to try a different set of processing choices
+MEXEC_G.metadata_file = ['metadata_' MEXEC_G.mcruise '.m'];
 %MEXEC_G.data_root = '/noc/mpoc/eurogoship/ce26008/data'; %contains raw (e.g. ctd/ASCII_FILES) and will contain processed (e.g. ctd/*.nc) data
 %MEXEC_G.data_root = '/data/pstar/projects/osnap/cruises/dy214/data';
 MEXEC_G.data_root = '/data/pstar/projects/goship/cruises/ce26008/data';
-if strcmp(MEXEC_G.SITE_suf,'atsea')
-    MEXEC_G.mexec_shell_scripts = '/data/pstar/programs/repos_github/mexec_exec/'; %optional; only relevant for on-ship processing to run bash scripts to sync data to Linux workstations
-end
+MEXEC_G.SITE_suf = 'atnoc'; % common suffixes 'atsea', 'athome', '', etc.
 MEXEC_G.datatypes.ctd = 'sbe'; %sbe is currently the only option for CTD sensors, in future add rbr
 MEXEC_G.datatypes.nisk = 'sbe'; %sbe .bl or .btl files
 MEXEC_G.datatypes.tref = 'sbe35'; %there is an SBE35 deep standards thermometer, or 'no' if not
@@ -69,9 +64,19 @@ MEXEC_G.datatypes.sadcp = 'codas'; %type of processed VMADCP data. codas is curr
 MEXEC_G.datatypes.ladcp = 'ix'; %ix to process LADCP data with LDEO_IX, no if no LADCP data
 MEXEC_G.datatypes.moor = 'no'; %or yes (affects what is added to path)
 %MEXEC_G.datatypes.moor = 'yes';
+
+if exist(['metadata_' MEXEC_G.mcruise '.m'],'file')
+    run(['metadata_' MEXEC_G.mcruise])
+    MEXEC_G.data_time_origin_string = [num2str(cruise.start(1:4)) '-01-01 00:00:00']; %yyyy-MM-dd HH:mm:SS, usually midnight on 1 Jan of the start year of the cruise. do not change once processing for a given cruise has started!
+else
+    y = input('cruise metatdata file not found; start year of cruise?   ');
+    MEXEC_G.data_time_origin_string = [num2str(y) '-01-01 00:00:00'];
+end
+if strcmp(MEXEC_G.SITE_suf,'atsea') && exist('data/pstar/programs/repos_github/mexec_exec','dir')
+    MEXEC_G.mexec_shell_scripts = '/data/pstar/programs/repos_github/mexec_exec/'; %optional; only relevant for on-ship processing to run bash scripts to sync data to Linux workstations
+end
 MEXEC_G.quiet = 2; %if 0, both file_tools/mexec programs and mexec_data_processing programs will be verbose; if 1, only the latter; if 2, neither
 %not generally recommended to change the following, but you can
-MEXEC_G.opt_cruise = ['opt_' MEXEC_G.mcruise '.m']; %change temporarily to try another options script (as much as possible, a single options script should record all processing choices)
 MEXEC_G.perms = [664; 775]; % permissions for files and directories (n*x systems), keep rwX for at least user + group to allow multiple users to modify the processed files
 MEXEC_G.Muse_version_lockfile = 'yes'; %takes value 'yes' or 'no', 'yes' is recommended but if only one person is processing from one matlab session at any one time, it may not matter
 
@@ -101,7 +106,6 @@ if ~isfield(MEXEC_G,'data_time_origin_string') || length(MEXEC_G.data_time_origi
     yr = input('cruise start year? (add MEXEC.data_time_origin_string near the top of m_setup to avoid this message in future)   ','s');
     MEXEC_G.data_time_origin_string = [yr '-01-01 00:00:00'];
 end
-MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN = datevec(MEXEC_G.data_time_origin_string); %***check, does this always work
 if strcmp(MEXEC_G.datatypes.sadcp,'uhdas') || strcmp(MEXEC_G.datatypes.sadcp,'vmdas')
     %if system environment variables were used to set datatypes, the
     %acquisition system may be specified, but what matters for
@@ -139,8 +143,6 @@ end
 MEXEC_G.PLATFORM_TYPE= 'ship';
 MEXEC_G.PLATFORM_NUMBER = ['Cruise ' upper(MEXEC_G.mcruise)];
 MEXEC_G.PLATFORM_IDENTIFIER = ship_codes(MEXEC_G.mcruise);
-MEXEC_G.MSTAR_TIME_ORIGIN = [1950 1 1 0 0 0];  % This setting should not
-% normally be changed % not used any more
 MEXEC_G.COMMENT_DELIMITER_STRING = ' \n ';     % This setting should not normally be changed
 
 % cruise-specific settings

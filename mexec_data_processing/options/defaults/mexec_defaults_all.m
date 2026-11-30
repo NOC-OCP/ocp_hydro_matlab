@@ -20,17 +20,6 @@ while ~foundit & ~outofopts
 
         case 'setup'
             switch opt2
-                case 'mstar'
-                    foundit = true;
-                    %times in mstar files changed in 2024 to CF-compliant, and
-                    %to using a constant base
-                    %(MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN) for every file on a
-                    %cruise
-                    if MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1)>=2024
-                        docf = 1; %units are cf-compliant and include the base, e.g. 'seconds since 2024-01-01 00:00:00'
-                    else
-                        docf = 0; %time base is given by h.data_time_origin (e.g. [2024 1 1 0 0 0]) and often differs from file to file, units are just e.g. 'seconds'
-                    end
                 case 'm_stn_string'
                     foundit = true;
                     %CTD station/cast naming convention
