@@ -26,7 +26,7 @@ m_common
 
 %parameters to try if paramlist is 'all'
 params = {'sal','oxy','nut','co2','iso','cfc','chl'};
-if strcmp(MEXEC_G.datatypes.tref,'sbe35')
+if isfield(MEXEC_G.casts,'tref') && strcmpi(MEXEC_G.casts.tref.source,'sbe35')
     params = [params 'sbe35'];
 end
 if ~iscell(ptlist)

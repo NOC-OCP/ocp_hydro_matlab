@@ -9,7 +9,6 @@ function msam_ashore_flag(samtypes)
 % based on samtype
  
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 
 for stno = 1:length(samtypes)
     samtype = samtypes{stno}; %this is just used by opt_cruise (if you have different files for different types)
@@ -24,7 +23,7 @@ for stno = 1:length(samtypes)
     %load existing sam data, so we can apply Niskin flags and also check we're
     %not overwriting data that has been filled in
     root_sam = mgetdir('M_CTD');
-    samfile = fullfile(root_sam, ['sam_' mcruise '_all']);
+    samfile = fullfile(root_sam, ['sam_' MEXEC_G.mcruise '_all']);
     [dso, hso] = mloadq(samfile,'/');
 
     %get default units

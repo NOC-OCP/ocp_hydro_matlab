@@ -17,13 +17,12 @@ function bestdeps = best_station_depths(stns,varargin)
 %     data, that gives the best results 
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 
 if isempty(stns)
     %find statnums with ctd data
-    fn = dir(fullfile(mgetdir('M_CTD'), ['ctd_' mcruise '_*_raw*.nc']));
+    fn = dir(fullfile(mgetdir('M_CTD'), ['ctd_' MEXEC_G.mcruise '_*_raw*.nc']));
     stns = struct2table(fn).name;
-    stns = unique(cellfun(@(x) str2double(x(length(mcruise)+[6:8])), stns));
+    stns = unique(cellfun(@(x) str2double(x(length(MEXEC_G.mcruise)+[6:8])), stns));
 else
     stns = stns(:);
 end
@@ -70,7 +69,7 @@ if exist('replacedeps','var') && ~isempty(replacedeps)
     if ~iscor
         sd = replacedeps(ia,:) + xducer_offset;
         %apply carter correction for these
-        [dsum,~] = mload(fullfile(mgetdir('sum'),sprintf('station_summary_%s_all.nc',mcruise)),'lat lon statnum ');
+        [dsum,~] = mload(fullfile(mgetdir('sum'),sprintf('station_summary_%s_all.nc',MEXEC_G.mcruise)),'lat lon statnum ');
         [~,ic,id] = intersect(sd(:,1),dsum.statnum);
         if length(ic)<length(ia)
             warning('position not found in summary/not applying carter correction for some stations')
@@ -89,7 +88,7 @@ end
 function bestdeps = get_deps(bestdeps, depth_source, fnin)
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
+MEXEC_G.mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 
 iif = find(isnan(bestdeps(:,2)+bestdeps(:,3)));
 
@@ -117,11 +116,11 @@ switch depth_source
     case 'ctd' % calculate from CTD depth and altimeter
         
         for no = 1:length(iif) % try to fill these in from 1hz files
-            fn = fullfile(mgetdir('M_CTD'), sprintf('ctd_%s_%03d_psal.nc', mcruise, bestdeps(iif(no),1)));
+            fn = fullfile(mgetdir('M_CTD'), sprintf('ctd_%s_%03d_psal.nc', MEXEC_G.mcruise, bestdeps(iif(no),1)));
             if exist(fn,'file')
                 [d, h] = mloadq(fn, '/');
                 if ~isfield(d,'altimeter'); warning(['no altimeter record in ' fn]); continue; end
-                dd = mloadq(fullfile(mgetdir('ctd'),sprintf('dcs_%s_%03d.nc',mcruise,bestdeps(iif(no),1))),'/');
+                dd = mloadq(fullfile(mgetdir('ctd'),sprintf('dcs_%s_%03d.nc',MEXEC_G.mcruise,bestdeps(iif(no),1))),'/');
                 d.press = d.press(d.scan>=dd.scan_start & d.scan<=dd.scan_end);
                 d.altimeter = d.altimeter(d.scan>=dd.scan_start & d.scan<=dd.scan_end);
                 if ~isfield(d, 'depSM'); d.depSM = filter_bak(ones(1,21), sw_dpth(d.press, h.latitude)); end
@@ -163,11 +162,11 @@ switch depth_source
         
         simvar = munderway_varname('singlebvar',MEXEC_G.MDIRLIST(:,1)',1,'s');
         if ~isempty(simvar)
-            fileb = fullfile(mgetdir(simvar), [simvar '_' mcruise '_01.nc']);
+            fileb = fullfile(mgetdir(simvar), [simvar '_' MEXEC_G.mcruise '_01.nc']);
             if exist(fileb,'file')
                 [db,hb] = mloadq(fileb,'/');
                 for no = 1:length(iif)
-                    fn = fullfile(mgetdir('M_CTD'), sprintf('dcs_%s_%03d.nc',mcruise,bestdeps(iif(no))));
+                    fn = fullfile(mgetdir('M_CTD'), sprintf('dcs_%s_%03d.nc',MEXEC_G.mcruise,bestdeps(iif(no))));
                     if exist(fn, 'file')
                         [ddcs, hdcs] = mloadq(fn,'/');
                         btim = m_commontime(db, 'time', hb, hdcs); %put into dcs file time base

@@ -86,7 +86,7 @@ for no = 1:2
 end
 
 
-if strcmp(unt{1},unt{2}) && dto(1,:)==dto(2,:)
+if strcmp(unt{1},unt{2}) && ~sum(dto(1,:)~=dto(2,:))
     fprintf(1,'same time units and origin, no change needed to data')
     time1_new = d.(timevar);
 else
@@ -140,7 +140,7 @@ elseif isstruct(in)
     end
 
     if sum(m)==0
-        error('%s not found in in',timevar) %in this case don't trust data_time_origin matches either
+        error('%s not found in input fldnam or names',timevar) %in this case don't trust data_time_origin matches either
     elseif sum(m)==1
         tu = in.(u){m};
         if contains(tu,' since ')

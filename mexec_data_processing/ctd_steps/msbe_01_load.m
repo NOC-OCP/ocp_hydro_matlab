@@ -20,7 +20,7 @@ function msbe_01_load(stn)
 
 m_common; 
 opt1 = 'ctd_proc'; opt2 = 'ctd_infiles'; run(MEXEC_G.opt_cruise);
-if ~isfield(infiles,'ctd_raw') || strcmp(infiles.ctd_raw,'no file')
+if ~isfield(ctdin,'ctd_raw') || strcmp(ctdin.ctd_raw,'no file')
     %use this for casts after the first in a yo-yo file
     return
 end
@@ -29,13 +29,13 @@ dataname = sprintf('ctd_%s_%s',MEXEC_G.mcruise,stn_string);
 if MEXEC_G.quiet<=1; fprintf(1,'converting %s to %s\n',infile,rawfile); end
 
 % input and output files
-if ~exist(infiles.ctd_raw,'file') && isfield(MEXEC_G,'mexec_shell_scripts')
+if ~exist(ctdin.ctd_raw,'file') && isfield(MEXEC_G,'mexec_shell_scripts')
     css = fullfile(MEXEC_G.mexec_shell_scripts,'data_to_ws','ctd_syncscript.sh');
     if exist(css,'file')
         system(['bash ' css]);
     end
 end
-if ~exist(infiles.ctd_raw,'file')
+if ~exist(ctdin.ctd_raw,'file')
     warning(['file ' infile ' not found; make sure it''s there (and not gzipped) and return to try again, or ctrl-c to quit'])
     pause
 end
@@ -44,7 +44,7 @@ end
 %%%%% convert to mstar %%%%%
 
 %load data
-[d,h] = msbe_to_mstar(infiles.ctd_raw,'y','y');
+[d,h] = msbe_to_mstar(ctdin.ctd_raw,'y','y');
 if ~ismember(h.fldnam,'scan')
     error('scan is required for processing %s',cnvfilename)
 end
@@ -71,28 +71,28 @@ if exist('ctd_extras','var')
     [d, h] = mctd_extra(d, h, ctd_extras);
 end
 
-% if set (with infiles), append multiple .cnv files into one (acquisition
+% if set (with ctdin), append multiple .cnv files into one (acquisition
 % stopped and restarted during a cast), and/or split one into multiple
 % casts (for yo-yo casts) 
-if isfield(infiles,'ctd_append')
+if isfield(ctdin,'ctd_append')
     %load additional files, and append
     stn_string0 = stn_string;
-    for fno = 1:length(infiles.ctd_append.stn_strings)
-        stn_string = infiles.ctd_append.stn_strings{fno};
-        appfile = replace(infiles.ctd_raw, stn_string0, stn_string);
+    for fno = 1:length(ctdin.ctd_append.stn_strings)
+        stn_string = ctdin.ctd_append.stn_strings{fno};
+        appfile = replace(ctdin.ctd_raw, stn_string0, stn_string);
         [dn, hn] = msbe_to_mstar(appfile,'y','y');
-        if length(infiles.ctd_append.scan_offsets)<fno || isnan(infiles.ctd_append.scan_offsets(fno))
+        if length(ctdin.ctd_append.scan_offsets)<fno || isnan(ctdin.ctd_append.scan_offsets(fno))
             %calculate from times
-            infiles.ctd_append.scan_offsets(fno) = round((dn.time(1)-d.time(1))*24)+(d.scan(1)-dn.scan(1));
-            warning('update infiles.ctd_append.scan_offsets in opt_%s ctd_proc, ctd_infiles case to %d (it is also used by mfir_01_load)',mcruise,infiles.ctd_append.scan_offsets(fno));
+            ctdin.ctd_append.scan_offsets(fno) = round((dn.time(1)-d.time(1))*24)+(d.scan(1)-dn.scan(1));
+            warning('update ctdin.ctd_append.scan_offsets in opt_%s ctd_proc, ctd_ctdin case to %d (it is also used by mfir_01_load)',mcruise,ctdin.ctd_append.scan_offsets(fno));
         end
-        dn.scan = dn.scan + infiles.ctd_append.scan_offsets(fno);
-        h.comment = [h.comment sprintf('\noffsetting ctd file %s by %d scans and appending to ctd file %s',infiles.ctd_append.stn_strings{fno},infiles.ctd_append.scan_offsets(fno),stn_string0)];
+        dn.scan = dn.scan + ctdin.ctd_append.scan_offsets(fno);
+        h.comment = [h.comment sprintf('\noffsetting ctd file %s by %d scans and appending to ctd file %s',ctdin.ctd_append.stn_strings{fno},ctdin.ctd_append.scan_offsets(fno),stn_string0)];
         [d, h] = merge_mvars(d, h, dn, hn, 'scan', 1); %***no sort?
     end
 end
 
-if ~isfield(infiles,'ctd_split')
+if ~isfield(ctdin,'ctd_split')
     %normal, one cast per file
     mfsave(pfiles.ctd_raw, d, h)
     %add position at bottom of cast (from .cnv file if available, otherwise from underway)
@@ -101,7 +101,7 @@ if ~isfield(infiles,'ctd_split')
 else
 
     d0 = d; h0 = h;
-    if ~isfield(infiles.ctd_split,'end_scans')
+    if ~isfield(ctdin.ctd_split,'end_scans')
         %if only the stn_strings are listed, plot to find scan boundaries
         ii = find(d0.press<10); ii = [ii(diff(ii)>24*60*5)];
         ha(1) = subplot(211); plot(d0.scan, d0.press); grid; hold on
@@ -120,13 +120,13 @@ else
         ylim([-2 15])
         keyboard
     end
-    cb = [1; cell2mat(infiles.ctd_split.end_scans)];
+    cb = [1; cell2mat(ctdin.ctd_split.end_scans)];
     stn_string0 = stn_string;
     for fno = 1:length(cb)-1
-        stn_string = infiles.ctd_split.stn_strings{fno};
+        stn_string = ctdin.ctd_split.stn_strings{fno};
         m = d0.scan>=cb(fno) & d0.scan<cb(fno+1);
         d = structfun(@(x) x(m), d0, 'UniformOutput', false);
-        h = h0; h.comment = [h.comment sprintf('\n split from original, multi-cast %s using scan range %d to %d',infiles.ctd_raw,cb(fno),cb(fno+1))];
+        h = h0; h.comment = [h.comment sprintf('\n split from original, multi-cast %s using scan range %d to %d',ctdin.ctd_raw,cb(fno),cb(fno+1))];
         %write file
         spltfile = replace(pfiles.ctd_raw, stn_string0, stn_string);
         mfsave(spltfile, d, h)

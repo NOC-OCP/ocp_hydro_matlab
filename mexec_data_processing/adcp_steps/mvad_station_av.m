@@ -162,7 +162,7 @@ end
 mfsave(pfiles.sadcp_av,da,ha); 
 
 %file for ladcp
-if strcmp(MEXEC_G.datatypes.ladcp,'ix') && sum(mt)>1
+if isfield(MEXEC_G.casts,'ladcp') && contains(lower(MEXEC_G.casts.ladcp.processing),'ix') && sum(mt)>1
     % CV 2018/11/17: edit to get the right variable names and time for LDEO_IX_12
     tim_sadcp = d.decday(1,mt) + julian(to(1),to(2),to(3));
     lat_sadcp = d.lat(1,mt);

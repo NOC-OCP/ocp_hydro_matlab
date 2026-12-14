@@ -1,4 +1,3 @@
-
 function ctd_sensor_check(varargin)
 % ctd_sensor_check(sensors_to_check)
 % ctd_sensor_check(sensors_to_check,'parameter','value')
@@ -27,7 +26,6 @@ function ctd_sensor_check(varargin)
 %
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 pd = mexec_file_locations('procfiles','ctd');
 pds = mexec_file_locations('procfiles','samp');
 

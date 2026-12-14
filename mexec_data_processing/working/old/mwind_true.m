@@ -6,10 +6,9 @@ function mwind_true(ydays,mtable)
 % generate bestnav_cruise_all.nc
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 
 opt1 = 'ship'; opt2 = 'datasys_best'; run(MEXEC_G.opt_cruise)
-infilen = fullfile(MEXEC_G.mexec_data_root, 'nav', ['bestnav_' mcruise '.nc']);
+infilen = fullfile(MEXEC_G.mexec_data_root, 'nav', ['bestnav_' MEXEC_G.mcruise '.nc']);
 iiw = find(strcmp('wind',mtable.paramtype));
 if isempty(iiw)
     warning('no wind files found')
@@ -25,7 +24,7 @@ tave_period = round(avmet); tav2 = round(tave_period/2);
 
 %loop through wind from different instruments
 for no = 1:length(iiw)
-    infilew = fullfile(MEXEC_G.mexec_data_root, 'met', [mtable.mstarpre{iiw(no)} '_' mcruise '_all_edt']);
+    infilew = fullfile(MEXEC_G.mexec_data_root, 'met', [mtable.mstarpre{iiw(no)} '_' MEXEC_G.mcruise '_all_edt']);
     if ~exist(m_add_nc(infilew),'file')
         infilew = [infilew(1:end-3) 'raw'];
     end

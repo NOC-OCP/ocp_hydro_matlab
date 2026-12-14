@@ -2,8 +2,6 @@
 % concatentate into one file and average to 1 s matching each ctd_*psal.nc
 % file
 
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
-
 %list of files
 sn = 211618;
 rbr_root = fullfile(MEXEC_G.mexec_data_root,'ctd','RBR');
@@ -54,11 +52,11 @@ klist = [1:180];
 do24as16 = 1;
 clear dgr dgs
 for stn = klist
-    psalfile = fullfile(root_ctd,sprintf('ctd_%s_%03d_psal.nc',mcruise,stn));
+    psalfile = fullfile(root_ctd,sprintf('ctd_%s_%03d_psal.nc',MEXEC_G.mcruise,stn));
     if exist(psalfile,'file')
         [d1, h1] = mload(psalfile,'/');
         d1.time = m_commontime(d1,'time',h1,'datenum');
-        [dd, hd] = mload(fullfile(root_ctd,sprintf('dcs_%s_%03d',mcruise,stn)),'/');
+        [dd, hd] = mload(fullfile(root_ctd,sprintf('dcs_%s_%03d',MEXEC_G.mcruise,stn)),'/');
         dd.time_start = m_commontime(dd,'time_start',hd,'datenum');
         dd.time_end = m_commontime(dd,'time_end',hd,'datenum');
         te = d1.time(d1.time>=dd.time_start & d1.time<=dd.time_end)-0.5/86400; 
@@ -80,7 +78,7 @@ for stn = klist
             dgr(stn) = grid_profile(d, 'time', te, 'meanbin', 'ignore_nan', 1, 'grid_ends', [1 1]);
 
             if do24as16 %subsample SBE 24 to 16 hz, then bin average to same 1 hz grid
-                file24 = fullfile(root_ctd,sprintf('ctd_%s_%03d_24hz.nc',mcruise,stn));
+                file24 = fullfile(root_ctd,sprintf('ctd_%s_%03d_24hz.nc',MEXEC_G.mcruise,stn));
                 [d24, h24] = mload(file24, '/');
                 iic = [1:3:length(d24.time) 2:3:length(d24.time)];
                 vars = intersect(h24.fldnam,{'time','press','temp1','cond1','psal1','turbidity','fluor'});
@@ -127,4 +125,4 @@ rbr_stns = klist(~isnan(klist));
 dgs = dgs(~isnan(klist));
 dgr = dgr(~isnan(klist));
 
-save(fullfile(mgetdir('ctd'),sprintf('rbr_%s_all',mcruise)), 'dgr', 'rbr_stns', 'dgs')
+save(fullfile(mgetdir('ctd'),sprintf('rbr_%s_all',MEXEC_G.mcruise)), 'dgr', 'rbr_stns', 'dgs')

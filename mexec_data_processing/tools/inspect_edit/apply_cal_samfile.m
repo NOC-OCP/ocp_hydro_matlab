@@ -17,7 +17,6 @@ function d = apply_cal_samfile(d, h, udstr, testcal, calstr)
 % calls m_common, run(MEXEC_G.opt_cruise) (ctd_proc, ctd_cals), and apply_calibrations
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 
 %variables with a 'u' (or 'd') before them in the sam file, which might be
 %calibrated or used in calibration functions

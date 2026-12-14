@@ -83,11 +83,19 @@ if dostep.average && ~dostep.reformat
     warning('not running reformat step; averaged and sample data saved only as mstar .nc files')
 end
 
+if ischar(stns)
+    opt1 = 'setup'; opt2 = 'station_lists';
+    if isfield(stnlists,stns)
+        stns = stnlists.(stns);
+    else
+        stns = input('stations to process?');
+    end
+end
 stns = stns(:)'; %needs to be row vector for loop
 
 if dostep.load
     opt1 = 'samp_proc'; opt2 = 'samp_infiles'; run(MEXEC_G.opt_cruise)
-    if ~exist(infiles.nisk_samp_flags,'file')
+    if ~exist(sampin.nisk_samp_flags,'file')
         %set up file for concatenated .bl scans
         mfir_00_init
     end

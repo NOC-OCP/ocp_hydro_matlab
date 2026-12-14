@@ -70,68 +70,19 @@ while ~foundit & ~outofopts
                     end
                 case 'pfiles'
                     foundit = true;
-                    helptext = 'specify paths and names of processed data files (created by mexec_data_processing, and possibly used by later steps)';
-                    if exist('stn_string','var')
-                        pfiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', sprintf('ctd_%s_%s_cnv.nc', MEXEC_G.mcruise, stn_string));
-                        pfiles.ctd_cleancal = fullfile(MEXEC_G.data_root, 'ctd', sprintf('ctd_%s_%s_24hz.nc', MEXEC_G.mcruise, stn_string)); %stn_string
-                        pfiles.ctd_editsrecords = fullfile(MEXEC_G.data_root, 'ctd', 'editlogs', sprintf('ctd_%s_editpoints', stn_string)); %stn_string %files that go into producing pfiles.ctd_clean from pfiles.ctd_raw
-                        pfiles.ctd_1hz = fullfile(MEXEC_G.data_root, 'ctd', sprintf('ctd_%s_%s_1hz.nc', MEXEC_G.mcruise, stn_string));
-                        pfiles.ctd_10s = fullfile(MEXEC_G.data_root, 'ctd', sprintf('ctd_%s_%s_10s.nc', MEXEC_G.mcruise, stn_string));
-                        pfiles.ctd_2db_dn = fullfile(MEXEC_G.data_root, 'ctd', sprintf('ctd_%s_%s_2db.nc', MEXEC_G.mcruise, stn_string));
-                        pfiles.ctd_2db_up = fullfile(MEXEC_G.data_root, 'ctd', sprintf('ctd_%s_%s_2up.nc', MEXEC_G.mcruise, stn_string));
-                        pfiles.ctd_nisk = fullfile(MEXEC_G.data_root, 'ctd', sprintf('fir_%s_%s.nc', MEXEC_G.mcruise, stn_string));
-                        pfiles.ctd_castcut = fullfile(MEXEC_G.data_root, 'ctd', sprintf('dcs_%s_%s.nc', MEXEC_G.mcruise, stn_string));
-                        %pfiles.ctd_win = fullfile(MEXEC_G.data_root, 'ctd', 'WINCH', sprintf('win_%s_%s.nc', MEXEC_G.mcruise, stn_string));                    pfiles.ctd_1hz_asc = fullfile(MEXEC_G.data_root, 'ladcp', 'ctd', sprintf('ctd.%s.asc',stn_string));
-                        pfiles.ctd_1hz_asc = fullfile(MEXEC_G.data_root, 'ladcp', 'ctd', sprintf('ctd.%s.asc',stn_string));
-                        %adcp on station average
-                        if exist('SADCP_inst','var')
-                            pfiles.sadcp_stnav = fullfile(MEXEC_G.data_root, 'vmadcp', 'mproc', sprintf('%s_%s_%s_ave.nc', SADCP_inst, MEXEC_G.mcruise, stn_string));
-                        end
-                    end
-                    %other standard outputs
-                    pfiles.svel = fullfile(MEXEC_G.data_root, 'bathy', 'svel_for_echosounders', sprintf('ctd_%s_10s_down_svel.csv',MEXEC_G.mcruise)); %don't store these, overwrite with latest
-                    pfiles.ctd_nisk_sum = fullfile(MEXEC_G.data_root, 'collected_files', sprintf('station_summary_%s_all.nc', MEXEC_G.mcruise)); %cast stats
-                    pfiles.sbe35 = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'SBE35', sprintf('sbe35_%s_all.nc', MEXEC_G.mcruise));
-                    if exist('samtyp','var')
-                        pfiles.(samtyp) = fullfile(MEXEC_G.data_root, 'bottle_samples', sprintf('%s_%s_all.nc', samtyp, MEXEC_G.mcruise));
-                    end
-                    %combined files for all sample (and comparison sensor) data
-                    pfiles.samp_ctd = fullfile(MEXEC_G.data_root, 'bottle_samples', sprintf('samp_nisk_%s_all.nc', MEXEC_G.mcruise));
-                    pfiles.samp_uway = fullfile(MEXEC_G.data_root, 'bottle_samples', sprintf('samp_ucsw_%s_all.nc', MEXEC_G.mcruise));
-                    %underway data files (all days appended)
-                    if exist('mtable','var') && exist('m','var') && exist('abbrev','var')
-                        pfiles.uway_raw = fullfile(MEXEC_G.data_root,mtable.mstardir{m},sprintf('%s_%s_all_raw.nc', abbrev, MEXEC_G.mcruise));
-                        pfiles.uway_edt = fullfile(MEXEC_G.data_root,mtable.mstardir{m},sprintf('%s_%s_all_edt.nc', abbrev, MEXEC_G.mcruise));
-                    end
-                    pfiles.nav_final = fullfile(MEXEC_G.data_root, 'nav', sprintf('bestnav_%s_all.nc', MEXEC_G.mcruise));
-                    pfiles.ocean_final = fullfile(MEXEC_G.data_root, 'surfmet', sprintf('surface_ocean_%s_all.nc', MEXEC_G.mcruise));
-                    pfiles.atmos_final = fullfile(MEXEC_G.data_root, 'surfmet', sprintf('atmos_truwind_%s_all.nc', MEXEC_G.mcruise));
-                    pfiles.bathy_final = fullfile(MEXEC_G.data_root, 'bathy', sprintf('bathy_%s_all.nc', MEXEC_G.mcruise));
+                    %specify paths and names of processed data files (created by mexec_data_processing, and possibly used by later steps)
+                    default_processed_filenames %use the defaults
             end
 
         case 'adcp_proc'
             %set input files, instrument names, parameters for averaging
             %sadcp data processed using CODAS or another system
             switch opt2
-                case 'sadcp_infiles'
-                    if exist('SADCP_inst','var')
-                        %produced by codas processing, used by mvad_station_av
-                        infiles.sadcp_all = fullfile(MEXEC_G.data_root, 'vmadcp', 'postprocessing', upper(MEXEC_G.mcruise), 'proc_editing', SADCP_inst, 'contour', [SADCP_inst '_' MEXEC_G.mcruise '.nc']);
-                    end
                 case 'sadcp_on_station'
                     foundit = true;
-                    SADCP_inst = 'os75nb'; %***
-                    min_nvmadcpprf = 3;      %throws a warning if number of vmADCP profiles within an LADCP cast is less than this
-                    min_nvmadcpbin = 3;      %masks depths with number of valid bins less than this
-                    min_nvmadcpbin_refl = 3; %throws a warning if number of good profiles at any depth in the watertrack reference layer is less than this
-            end
-            %set input and output*** files and contraints for processing LADCP
-            %data using LDEO IX toolbox
-            switch opt2
-                case 'ladcp_files'
+                    [sadcp_in, avp] = default_setup_for_adcp('sadcp_on_station', 'os75nb');
+                case 'ladcp_cast_params'
                     foundit = true;
-                    %directory for raw (.000) ladcp data
-                    rawdir = fullfile(MEXEC_G.data_root, 'ladcp','rawdata');
                     %uplooker and downlooker files in uppat and dnpat
                     %(allows wildcards in case of rare case of multiple
                     %files for one cast)
@@ -143,24 +94,7 @@ while ~foundit & ~outofopts
                         uppat = ['UL' stn_string '00*s.000'];
                         dnpat = ['DL' stn_string '00*m.000'];
                     end
-                    pdir = fullfile(MEXEC_G.data_root,'ladcp','ix');
-                    f.checkpoints = fullfile(pdir, 'checkpoints', stn_string);
-                case 'ladcp_cfg'
-                    foundit = true;
-                    %parameters that can be set automatically (based on
-                    %constraints being used, for example) are set in
-                    %set_cast_params. here are others you may want to
-                    %change from default:
-                    %p.magdec_source = 1;
-                    %p.drot = system()
-                    %p.edit_mask_dn_bins = 1;
-                    %p.edit_mask_up_bins = 1;
-                    p.orig = 0; % save original data or not
-                    p.ambiguity = 4.0; %this one is not used?
-                    %p.vlim = 4.0; %this one is***require setting in opt_cruise
-                    %set magnetic declination here, rather than using either of the two
-                    %options built in to LDEO_IX/loadnav
-                    %[p, f, ext] = fileparts(f.ctd); y0 = MEXEC_G.MDEFAULT_DATA_TIME_ORIGIN(1);
+                    [f, p] = default_setup_for_adcp('ladcp_cast_params', uppat, dnpat);
             end
 
         case 'ctd_proc'
@@ -169,70 +103,53 @@ while ~foundit & ~outofopts
             switch opt2
                 case 'ctd_infiles'
                     foundit = true;
-                    %files that are taken as input to initial mexec
-                    %processing steps
-                    if exist('stn_string','var')
-                        %CTD .cnv and .bl files output from SBE software,
-                        %used by msbe_01_load and mfir_01_load
-                        infiles.ctd_raw_hz = 24;
-                        if stn<=70
-                            infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.cnv', upper(MEXEC_G.mcruise), stn_string));
-                            infiles.ctd_nisk = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.bl', upper(MEXEC_G.mcruise), stn_string));
-                            if stn==25
-                                %cast split over two .cnv files, 025 and 025b
-                                infiles.ctd_append.stn_strings = {'025b'};
-                                infiles.ctd_append.scan_offsets = 154152;
-                            end
-                        elseif stn==71
-                            %files CE26008_071.cnv and CE26008_072.cnv
-                            %contain casts 071.0, 071.1, ... 072.0, 072.1,
-                            %072.2. msbe_01_load produces a file for each
-                            %cast, so stn_string includes the decimal
-                            infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_071.cnv');
-                            infiles.ctd_nisk = 'no file';
-                            if stn==71
-                                %one cnv file contains 9 yo-yo casts
-                                %stn_string and end scan for each new file
-                                %to be split off one cnv file
-                                a = {'071.0' 35334;
-                                    '071.1' 63917;
-                                    '071.2' 91835;
-                                    '071.3' 121035;
-                                    '071.4' 151810;
-                                    '071.5' 180860;
-                                    '071.6' 210901;
-                                    '071.7' 242311;
-                                    '071.8' inf};
-                                infiles.ctd_split.stn_strings = a(:,1);
-                                infiles.ctd_split.end_scans = a(:,2);
-                            elseif stn==72
-                                %one cnv file contains 3 yo-yo casts
-                                infiles.ctd_split.stn_strings = {'072.0';'072.1';'072.2'};
-                                infiles.ctd_split.end_scans = {74124; 132166; inf};
-                            infiles.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_072.cnv');
-                            infiles.ctd_nisk = 'no file';
-                            end
-                        else
-                            infiles.ctd_raw = 'no file';
-                            infiles.ctd_nisk = 'no file';
-                        end
-                        %extra step: edit header (e.g. comment, or fldserial)
-                        ctd_extra = {'h.comment = replace(replace(h.comment,''PSO: Caroline Cusack'',''PSO: Yvonne Firing'');', '', '';...
-                            'h.platform_number = ''CE26008'';','',''};
-                        if stn==22
-                            %add time since it was not exported
-                            ctd_extra = [ctd_extra;
-                                'd.time = d.scan/24;', 'time', 'seconds since 2026-07-28 15:41:17'];
-                        end
+                    %files that are taken as input to initial mexec processing steps
+                    ctdin = default_setup_for_ctd('input');
+                    ctdin.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.cnv', upper(MEXEC_G.mcruise), stn_string));
+                    ctdin.ctd_nisk = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', sprintf('%s_%s.bl', upper(MEXEC_G.mcruise), stn_string));
+                    if stn==25
+                        %cast split over two .cnv files, 025 and 025b
+                        ctdin.ctd_append.stn_strings = {'025b'};
+                        ctdin.ctd_append.scan_offsets = 154152;
+                    elseif stn==71
+                        %files CE26008_071.cnv and CE26008_072.cnv contain casts 071.0, 071.1, ... 072.0, 072.1, 072.2. msbe_01_load produces a file for each cast, so stn_string includes the decimal
+                        ctdin.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_071.cnv');
+                        ctdin.ctd_nisk = 'no file';
+                        %one cnv file contains 9 yo-yo casts stn_string and end scan for each new file to be split off one cnv file
+                        a = {'071.0' 35334;
+                            '071.1' 63917;
+                            '071.2' 91835;
+                            '071.3' 121035;
+                            '071.4' 151810;
+                            '071.5' 180860;
+                            '071.6' 210901;
+                            '071.7' 242311;
+                            '071.8' inf};
+                        ctdin.ctd_split.stn_strings = a(:,1);
+                        ctdin.ctd_split.end_scans = a(:,2);
+                        ctdin.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_071.cnv');
+                        ctdin.ctd_nisk = 'no file';
+                    elseif stn==72
+                        %one cnv file contains 3 yo-yo casts
+                        ctdin.ctd_split.stn_strings = {'072.0';'072.1';'072.2'};
+                        ctdin.ctd_split.end_scans = {74124; 132166; inf};
+                        ctdin.ctd_raw = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'CE26008_072.cnv');
+                        ctdin.ctd_nisk = 'no file';
+                    end
+                    %extra step: edit header (e.g. comment, or fldserial)
+                    ctdin.ctd_extra = {'h.comment = replace(replace(h.comment,''PSO: Caroline Cusack'',''PSO: Yvonne Firing'');', '', '';...
+                        'h.platform_number = ''CE26008'';','',''};
+                    if stn==22
+                        %add time since it was not exported
+                        ctdin.ctd_extra = [ctdin.ctd_extra;
+                            'd.time = d.scan/24;', 'time', 'seconds since 2026-07-28 15:41:17'];
                     end
                     %uploaded in terminal from sbe35, used by msbe35_01
-                    infiles.sbe35 = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'SBE35', sprintf('%s_*.txt', upper(MEXEC_G.mcruise)));
-                    infiles.sbe35_stnind = -6:-4; %stnind is indices in filename sbe35file normally
                     %containing the station number; use negative to indicate
                     %distance from end e.g. [-6:-4] for dy113_SBE35_CTD_010.asc
                 case 'raw_edits_corrs'
                     foundit = true;
-                    co = ctd_coeffs(MEXEC_G.datatypes.ctd, h.fldnam); %set co.hyst_oxy0 and co.pumpsNaN
+                    co = default_conversions_and_edits(['ctd_' MEXEC_G.datatypes.ctd], h.fldnam); %set co.hyst_oxy0 and co.pumpsNaN
                     %use rangelim first to exclude large spikes
                     co.rangelim.press = [-1.25 3300];
                     if stn<=45
@@ -317,7 +234,10 @@ while ~foundit & ~outofopts
                     % number of seconds to shift oxygen earlier, based on delay in membrane response (varies from 1-8 S partially depending on temperature)
                     co.oxy_align = 1.5; %make upcast oxy(potemp) line up with downcast
                     co.doturbV = 0; %don't recalculate turbidity from V
-                case 'sbe35_irreguar_parse'
+                                case 'tref_infiles'
+                    ctdin.sbe35 = fullfile(MEXEC_G.data_root, 'ctd', 'ASCII_FILES', 'SBE35', sprintf('%s_*.txt', upper(MEXEC_G.mcruise)));
+                    ctdin.sbe35_stnind = -6:-4; %stnind is indices in filename sbe35file normally
+                case 'tref_irreguar_parse'
                     foundit = true;
                     %deal with combined file(s)
                     if strcmp(file_list{kf},'CE26008_002_003.txt')
@@ -329,7 +249,7 @@ while ~foundit & ~outofopts
                         m = t.statnum==7 & t.datnum<datenum(2026,7,25,9,0,0);
                         t.statnum(m) = 6;
                     end
-                case 'sbe35_flags'
+                case 'tref_flags'
                     foundit = true;
                     %convention to follow: as for CTD or as for bottle data?
                     %no defaults
@@ -361,51 +281,29 @@ while ~foundit & ~outofopts
                 case 'ctd_checkplots'
                     foundit = true;
                     saltype = 'psal'; %plot practical salinity
-                case '1hz_interp'
+                case '1hz'
                     foundit = true;
-                    maxfillr = infiles.ctd_raw_hz/2; %fill up to 0.5 s in cleancal data before averaging to 1 hz
-                    maxfill1 = 1; %fill up to 1 s after averaging to 1 hz
+                    av1hz = default_setup_for_ctd('1hz');
                 case 'profiles'
                     foundit = true;
-                    doloopedit = 0;
-                    ptol = 0.08; %default is not to apply if doloopedit = 0, but these would be the default values if you did
-                    spdtol = 0.24; %default value from SBE program
-                    %these settings, along with the default of filling up to 1 s in the time
-                    %series, mean there is not at this stage any interpolation over more than
-                    %2 dbar (which would necessitate a woce flag of 6)
-                    g2opts.pbin = 2; %2 dbar bins
-                    g2opts.postfill = 0; %don't fill after gridding
-                    g2opts.ignore_nan = 1;
-                    g2opts.int = [-1 1]; %interval for bins
-                    g2opts.grid_ends = [0 0]; %discard empty bins
-                    g2opts.bin_partial = 0; %only use bins with data in both halves
+                    pp = default_setup_for_ctd('profiles');
                 case 'cast_divide'
                     foundit = true;
                     force_auto.start = 0; force_auto.bot = 0; force_auto.end = 0;
                 case 'rawshow'
                     foundit = true;
-                    %two groupings to show
-                    rppars = {{'temp','cond','press','oxy'}
-                        {'fluor','turbidity','transmittance','par'}};
-                    repars.g1 = {{'press'}, {'temp1','temp2'}, {'cond1','cond2'},{'oxy1','oxy2'}};
-                    %repars.g1 = setdiff(repars.g1,{'oxy1'}); %at first, don't show oxy on the spike editing plot
-                    %not editing fluo etc.
-                    %repars.g2 = {{'press'},{'fluor'},{'turbidity'},{'transmittance'},{'par'}};
-                    yl.temp = [0 18]; yl.cond = [3 5]; yl.oxy = [120 300];
-                    yl.press = [-1 3200];
-                    yl.press = [-1 ceil(d.press(ddcs.dcr_bot)/100)*100+10];
-                    yl.fluor = [0 8]; yl.par = [0 40];
+                    pp = default_edplot_settings('ctd_raw');
+                    pp.yl.temp = [0 18]; pp.yl.cond = [3 5]; pp.yl.oxy = [120 300];
+                    pp.yl.press = [-1 ceil(d.press(find(abs(d.scan-ddcs.scan_bot)<1,1,'first'))/100)*100+10];
+                    pp.yl.fluor = [0 8]; pp.yl.par = [0 40];
                     if stn>24
-                        yl.oxy = [180 320];
+                        pp.yl.oxy = [180 320];
                     end
                     if stn>40
-                        yl.temp = [-2 10]; yl.cond = [2.5 4.5]; yl.oxy = [200 380];
-                        yl.fluor = [0 5];
+                        pp.yl.temp = [-2 10]; pp.yl.cond = [2.5 4.5]; pp.yl.oxy = [200 380];
+                        pp.yl.fluor = [0 5];
                     end
-                    yl.temp1 = yl.temp; yl.temp2 = yl.temp;
-                    yl.cond1 = yl.cond; yl.cond2 = yl.cond;
-                    yl.oxy1 = yl.oxy; yl.oxy2 = yl.oxy;
-                    yl.turbidity = [0 1]; yl.transmittance = [60 101]; yl.par = [0 200];
+                    pp.yl.turbidity = [0 1]; pp.yl.transmittance = [60 101]; pp.yl.par = [0 200];
                     doed = 1; %always end mctd_raw_show_check by running mctd_rawedit (can turn this off in opt_cruise)
                     %ctd flags: 1 not calibrated, 2 acceptable, 3 questionable
                     %,4 bad, 5 not reported, 6 interpolated over > 2 dbar, 7
@@ -416,17 +314,11 @@ while ~foundit & ~outofopts
                     foundit = true;
                     nisknum_all = (0:24)'; %replace with S/N, bedford number, etc.
                     niskpos_all = (0:24)'; %position on firing carousel
-                    [~,ia,ib] = intersect(data.niskin_position,niskpos_all);
+                    [~,ia,ib] = intersect(data.niskin_position,niskpos_all); %***this should be in the main function?
                     data.niskin_number(ia) = nisknum_all(ib);
-                case 'fir_fill'
+                case 'nisk_fir_av'
                     foundit = true;
-                    firmethod = 'medint';
-                    clear firopts;
-                    firopts.int = [-1 120]; %average over 5 s, like in .ros file
-                    firopts.prefill = 24*5; %fill gaps up to 5 s first
-                case 'fir_extra'
-                    foundit = true;
-                    fir_extra = true; %do also add background gradient and variance, and density-matched downcast data, to fir_ (and sam_) file
+                    nfopts = default_setup_for_ctd('nisk_fir_av');
             end
 
         case 'samp_proc'
@@ -439,13 +331,13 @@ while ~foundit & ~outofopts
                     %nisk_samp_flags file is a spreadsheet or .csv created
                     %by mfir_00_init and updated by the user based on niskin
                     %sampling logsheets, as well as by mfir_01_concat
-                    infiles.nisk_samp_flags = fullfile(MEXEC_G.data_root, 'bottle_samples', 'niskin_samples_log_ce26008.csv'); %flags from sampling logsheet (leaks or misfires)
+                    sampin.nisk_samp_flags = fullfile(MEXEC_G.data_root, 'bottle_samples', 'niskin_samples_log_ce26008.csv'); %flags from sampling logsheet (leaks or misfires)
                     %uway_samp_flags file is a spreadsheet or .csv created
                     %by user and includes columns for date, time, parameter
                     %sampled, and flag
-                    infiles.uway_samp_flags = fullfile(MEXEC_G.data_root,'bottle_samples','uway_samples_log_ce26008.csv');
-                    infiles.uway_samp_flags_cols = {'sampler','date','time','sample','bottleLabel','notes'};
-                    infiles.uway_samp_flags_parse = {'d.sampnum = (2026*1e4+d.date)*1e4 + d.time;';...
+                    sampin.uway_samp_flags = fullfile(MEXEC_G.data_root,'bottle_samples','uway_samples_log_ce26008.csv');
+                    sampin.uway_samp_flags_cols = {'sampler','date','time','sample','bottleLabel','notes'};
+                    sampin.uway_samp_flags_parse = {'d.sampnum = (2026*1e4+d.date)*1e4 + d.time;';...
                         'd.sample = cellfun(@(x) replace(x,''salt'',''botpsal'');'};
                     sopts.remove_empty_cols = 1;
                     if exist('samtyp','var')
@@ -630,47 +522,11 @@ while ~foundit & ~outofopts
                     tstep_resol = 1; %this should be much shorter than the later averaging interval (e.g. 30 or 60 s)
                 case 'uway_raw_edit'
                     foundit = true;
-                    %assume no repeated or backwards times at edit stage
-                    fixtimes = 0;
-                    check_mono = 0;
-                    %range limits by variable type should usually be
-                    %conservative (wide) so as not to risk throwing out good
-                    %points, or masking certain types of problems
-                    r = {'head', [-0.1 360.1]; 'pitch', [-5 5]; 'roll', [-7 7];...
-                        'lon', [-181 181]; 'lat', [-91 91];...
-                        'airtemp', [-50 50]; 'humid', [0.1 110];...
-                        'rwindd', [-0.1 360.1]; 'twindd', [-0.1 360.1];...
-                        'rwinds', [-0.001 200]; 'twinds', [-0.001 200];...
-                        'airpres', [0.01 1500];...
-                        'ppar', [-10 1500]*1e6; 'ptir', [-10 1500]*1e6;...
-                        'spar', [-10 1500]*1e6; 'stir', [-10 1500]*1e6;...
-                        'sst', [-2 50]; 'temp', [-2 50];...
-                        'cond', [0 10]; 'trans', [0 105];...
-                        'dep', [20 1e4]; 'depsref', [20 1e4]; 'deptref', [20 1e4]};
-                    %now match to actual variable names in the file being
-                    %worked on
-                    for no = 1:size(r,1)
-                        n = munderway_varname([r{no,1} 'var'], h.fldnam, 's');
-                        for nno = 1:length(n)
-                            uopts.rangelim.(n{nno}) = r{no,2};
-                        end
-                    end
-                    %despike bathymetry because it usually needs it
-                    n = munderway_varname('depvar', h.fldnam, 's');
-                    n = union(n, munderway_varname('depsrefvar', h.fldnam, 's'));
-                    n = union(n, munderway_varname('deptrefvar', h.fldnam, 's'));
-                    for nno = 1:length(n)
-                        uopts.despike.(n{nno}) = [10 5 3]; %m
-                    end
+                    opts = default_conversions_and_edits('uway_raw',h.fldnam);
+                    handedit = 0;
                 case 'uway_sensor_unit_conversions'
                     foundit = true;
                     so = struct(); %default: none, parameters are read from database in physical units
-                case 'rawedit'
-                    foundit = true;
-                    %lots of these (including ranges for many parameters), so
-                    %set in separate function
-                    uopts = mday_01_default_autoedits(h, streamtype);
-                    handedit = 0;
                 case 'avedit'
                     foundit = true;
                     uopts = struct();
@@ -682,42 +538,12 @@ while ~foundit & ~outofopts
                             handedit = 1;
                         case 'ocean'
                             handedit = 1;
-                            %ucsw system things should be NaNed when pump speed out of range, including remote temp (inside inlet)
-                            fvars = {'temph','temp_remote','temp_tsg','temp_in','fluo','fluor','transmissivity','trans','cond','salinity','psal','conductivity'};
-                            for no = 1:length(fvars)
-                                uopts.badflow.(fvars{no}) = [-inf 0.6; 2.5 inf];
-                            end
-                            %soundvelocity depends on remote temp
-                            uopts.badtemp_remote.soundvelocity = [NaN NaN];
-                            %conductivity and salinity depend on housing temp
-                            uopts.badtemph.cond = [NaN NaN];
-                            uopts.badtemph.salinity = [NaN NaN];
-                            yl.trans = [-95 0.1]; %***
-                            yl.cond = [20 40]; yl.psal = [33 38]; yl.salinity = yl.psal;
-                            yl.fluor = [0 12]; yl.fluo = yl.fluor;
-                            yl.turbidity = [0 1];
-                            yl.transmittance = [60 101];
-                            yl.temph = [-2 30]; yl.temp_remote = yl.temph;
-                            yl.temp_in = yl.temph; yl.temp_tsg = yl.temph;
-                            vars_to_ed.g1 = {{'temph','temp_in','temp_remote','temp_tsg'}, {'cond','conductivity'}, {'psal'}};
-                            vars_to_ed.g2 = {{'temph'},{'fluor'},{'turbidity'},{'trans','transmittance'}};
+                            uopts = default_conversions_and_edits('uway_av_ocean',h.fldnam);
+                            pp = default_edplot_settings('uway_av_ocean');
                         case 'atmos'
                             handedit = 1;
-                            wvars = {'truwind_e','truwind_n','truwind_dir'};
-                            for no = 1:length(wvars)
-                                uopts.badtruwind_spd.(wvars{no}) = [NaN NaN];
-                            end
-                            vars_to_ed.g1 = {{'airpressure'},{'airtemp'},{'humidity'},{'truwind_spd','truwind_e','truwind_n'},{'parport','parstarboard','tirport','tirstarboard'}};
-                            yl.airpressure = [500 1500];
-                            yl.airtemp = [0 30];
-                            yl.humidity = [0 100];
-                            yl.parport = [0 1e7];
-                            yl.parstarboard = yl.parport;
-                            yl.tirport = yl.parport;
-                            yl.tirstarboard = yl.parport;
-                            yl.truwind_e = [-50 50]; yl.truwind_n = yl.truwind_e;
-                            yl.truwind_spd = [0 round(yl.truwind_e(2)*sqrt(2))];
-                            yl.truwind_dir = [0 360];
+                            uopts = default_conversions_and_edits('uway_av_atmos',h.fldnam);
+                            pp = default_edplot_settings('uway_av_atmos');
                         case 'nav'
                             handedit = 0;
                     end

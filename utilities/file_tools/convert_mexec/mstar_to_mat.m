@@ -28,7 +28,7 @@ clear stn % so that it doesn't persist
 
 mcd('M_CTD'); % change working directory
 
-prefix1 = ['ctd_' MEXEC_G.MSCRIPT_CRUISE_STRING '_'];
+prefix1 = ['ctd_' MEXEC_G.mcruise '_'];
 
 
 infiles = {[prefix1 stn_string '_1hz'],...

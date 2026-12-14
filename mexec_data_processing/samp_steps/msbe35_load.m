@@ -11,7 +11,7 @@ function msbe35_load(varargin)
 % (re-)reading files
 
 m_common; MEXEC_A.mprog = mfilename;
-if ~isfield(MEXEC_G.datatypes,'tref') || ~sum(strcmp(MEXEC_G.datatypes.tref,'sbe35'))
+if ~isfield(MEXEC_G.casts,'tref') || ~strcmpi(MEXEC_G.casts.tref.source,'sbe35')
     disp('no SBE35 configured; skipping')
     return
 end

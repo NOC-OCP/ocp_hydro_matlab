@@ -1,12 +1,15 @@
-% this script creates, if it does not exist, a cruise options file for the
-% current MEXEC_G.cruise, MEXEC_G.opt_cruise (often referred to as the
-% opt_cruise file), initialising it with default settings, some of which
-% depend on the datatypes and ship underway system settings specified in
-% MEXEC_G  
+% this script creates, if it does not exist, a basic cruise
+% options file for the current MEXEC_G.cruise, MEXEC_G.opt_cruise (may be
+% referred to in other documentation as the opt_cruise file), initialising
+% with default settings, some of which depend on the data types and ship
+% underway system settings specified in MEXEC_G 
 % it is normally called by m_setup initially, but can be re-run to restart
-% the file
+% the files
 %
-% the cruise options files are called by many of the mexec_data_processing 
+% the metadata file creates several structures containing metadata for
+% cruise, casts, uway, and bottles
+%
+% the cruise options file is called by many of the mexec_data_processing 
 % scripts, and are used to 
 %   a) set processing parameters such as settings for data cleaning (valid
 %     data ranges, despiking parameters, etc.) and averaging (bin length,
@@ -17,7 +20,7 @@
 %     renaming of a variable from a particular input file -- this is the 
 %     reason that they are scripts
 %
-% in the opt_cruise files options are specified by layered switch-cases
+% in the opt_cruise file options are specified by layered switch-cases
 % starting with string opt1 
 % opt1 can be 'ctd_proc', 'uway_proc', 'samp_proc', ***
 % within each opt1 case, there is often another switch-case on opt2, also a
@@ -25,7 +28,7 @@
 % between different opt1 cases; for some (e.g. opt1 = 'samp_proc') there 
 % may be a further switch-case layer, (e.g. on the parameter type)
 % 
-%
+% note both these files are .gitignore'd
 
 if ~exist('MEXEC_G','var')
     if exist('m_common.m','file')
@@ -35,9 +38,15 @@ if ~exist('MEXEC_G','var')
     end
 end
 
-%cruise options file
+%where to create
 fp = fileparts(which(mfilename));
-cofile = fullfile(fp, 'cruise_opt_scripts', MEXEC_G.opt_cruise);
+
+%metadata file
+%mefile = fullfile(fp, MEXEC_G.metadata); 
+%***write a few things based on MEXEC_G, others query, others leave blank
+
+%cruise options file
+cofile = fullfile(fp, MEXEC_G.opt_cruise);
 if exist(cofile,'file')
     warning('%s exists in %s/cruise_opt_scripts',MEXEC_G.opt_cruise,fp)
     cr = input('do you want to overwrite it? (y/n)  ','s');

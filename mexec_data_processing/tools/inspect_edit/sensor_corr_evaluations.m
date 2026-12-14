@@ -16,7 +16,6 @@ function sensor_corr_evaluations(param, klist)
 % compare_sns should be length 1 
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 
 opt1 = 'setup'; opt2 = 'pfiles'; run(MEXEC_G.opt_cruise)
 [ds,hs] = mload(pfiles.samp_ctd);

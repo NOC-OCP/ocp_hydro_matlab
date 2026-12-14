@@ -132,7 +132,7 @@ if nargout>1
         'selftest' 'testmode' 'spare' 'checksum' 'syncbyte2' ...
         'identity' 'serialnumber' ...
         'flowratedecimals' 'flowratekfactordecimals' 'speedknots' 'speedkmph'};
-    switch MEXEC_G.MSCRIPT_CRUISE_STRING(1:2)
+    switch MEXEC_G.mcruise(1:2)
         case {'dy','jc'} %should now be the same at least by default!
             skips.sentence = [skips.sentence, 'surfmet_gpxsm']; %exists with all the variables but no data?
         case 'sd'

@@ -79,7 +79,6 @@ function status = mout_columns(intype, outtype, varargin)
 %
 
 
-%m_common; mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 status = 0;
 
 if nargin>2

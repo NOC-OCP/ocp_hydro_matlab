@@ -30,7 +30,6 @@ function station_summary(varargin)
 % and to run best_station_depths (formerly populate_station_depths)
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 if nargin>0
     stations_to_reload = varargin{1};
 end
@@ -72,7 +71,7 @@ end
 opt1 = 'setup'; opt2 = 'pfiles'; run(MEXEC_G.opt_cruise)
 
 %which stations
-stnall = str2num(d(:,length(mcruise)+[6:8]));
+stnall = str2num(d(:,length(MEXEC_G.mcruise)+[6:8]));
 stnmiss = [];
 stnadd = [];
 stnset = setdiff(stnall,stnmiss); stnset = stnset(:)'; %these are stations to include with ctd data

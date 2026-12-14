@@ -1,5 +1,5 @@
 function mfir_00_init
-%create niskin sample file with the required datatypes
+%create niskin sample file with the required data types
 
 m_common
 
@@ -10,7 +10,6 @@ if exist(infiles.nisk_samp_flags,'file')
     return
 end
 
-run(['metadata_' MEXEC_G.mcruise])
 data.statnum = 0;
 data.niskin_position = 0;
 data.scan = NaN;

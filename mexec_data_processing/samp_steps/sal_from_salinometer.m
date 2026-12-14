@@ -265,10 +265,10 @@ opt1 = 'samp_proc'; opt2 = 'sal_flags'; run(MEXEC_G.opt_cruise)
 
 %%%%%% save %%%%%%
 
-dataname = ['sal_' mcruise '_01'];
+dataname = ['sal_' MEXEC_G.mcruise '_01'];
 salfile = fullfile(root_sal, [dataname '.nc']);
 opt1 = 'ship'; opt2 = 'ship_data_sys_names'; run(MEXEC_G.opt_cruise)
-tsgfile = fullfile(root_sal, ['tsgsal_' mcruise '_all.nc']);
+tsgfile = fullfile(root_sal, ['tsgsal_' MEXEC_G.mcruise '_all.nc']);
 
 %select the variables we want to save
 fn = ds_sal.Properties.VariableNames;
@@ -342,7 +342,7 @@ if ~isempty(iiu)
     hu.fldnam = [hu.fldnam 'time'];
     hu.fldunt = [hu.fldunt un];
     hu.comment = hc.comment;
-    hu.dataname = ['tsgsal_' mcruise '_all'];
+    hu.dataname = ['tsgsal_' MEXEC_G.mcruise '_all'];
     mfsave(tsgfile, dsu, hu);
 
     figure(10); subplot(224)
@@ -362,12 +362,11 @@ end
 %    or otherwise as specified in opt_cruise file
 
 opt1 = 'miso_01';
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
-if MEXEC_G.quiet<=1; fprintf(1, 'reading bottle del13C, Del14C, del18O data from .csv files into iso_%s_01.nc',mcruise); end
+if MEXEC_G.quiet<=1; fprintf(1, 'reading bottle del13C, Del14C, del18O data from .csv files into iso_%s_01.nc',MEXEC_G.mcruise); end
 
 % find list of files
 root_iso = mgetdir('M_BOT_ISO');
-dataname = ['iso_' mcruise '_01'];
+dataname = ['iso_' MEXEC_G.mcruise '_01'];
 otfile2 = fullfile(root_iso, dataname);
 opt1 = mfilename; opt2 = 'iso_files'; run(MEXEC_G.opt_cruise)
 

@@ -23,13 +23,14 @@ m_common
 %definitions will be saved to readable (and git-friendly) .csv
 tabledefcsv = fullfile(fileparts(mfilename('fullpath')),['utabledef_' MEXEC_G.mcruise '.csv']);
 %but it doesn't load back in the same way, so they are also saved as .mat
-tabledefmat = fullfile(MEXEC_G.mexec_data_root,MEXEC_G.Mshipdatasystem,['utabledef_' MEXEC_G.mcruise '.mat']);
+tabledefmat = fullfile(MEXEC_G.data_root,MEXEC_G.datatypes.uway,['utabledef_' MEXEC_G.mcruise '.mat']);
 
 if nargin>0 && strcmp(varargin{1},'redo')
 
     quiet = 1; if nargin>1; quiet = varargin{2}; end
 
     switch MEXEC_G.Mshipdatasystem
+
         case 'rvdas'
             mutv = mrdefine(quiet);
 
@@ -64,6 +65,10 @@ if nargin>0 && strcmp(varargin{1},'redo')
             mutv = cell2table(mutv,'VariableNames',{'mstarpre','mstardir','paramtype','nmeas_msg','scsfilepat','mstarvars'});
             mutv.tablenames = mutv.mstarpre;
             header = {' '};
+
+        case 'techsas'
+
+            
 
     end
 

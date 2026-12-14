@@ -55,12 +55,11 @@ hnew = keep_hvatts(hnew, h);
 hnew.comment = h.comment;
 
 %average to 1hz, output to _1hz file
-opt1 = 'ctd_proc'; opt2 = 'ctd_infiles'; run(MEXEC_G.opt_cruise) %what was the original frequency?
-opt1 = 'ctd_proc'; opt2 = '1hz_interp'; run(MEXEC_G.opt_cruise) %parameters for averaging
+opt1 = 'ctd_proc'; opt2 = '1hz'; run(MEXEC_G.opt_cruise) %parameters for averaging
 tg = dnew.time(1):dnew.time(end)+1; %end will be truncated anyway by setting grid_ends to 0
 if size(dnew.time,1)>1; tg = tg'; end
 dnew0 = dnew;
-dnew = grid_1D(dnew, 'time', tg, 'meannum', 'num', infiles.ctd_raw_hz, 'prefill', maxfillr, 'grid_ends', [0 0], 'postfill', maxfill1);
+dnew = grid_1D(dnew, 'time', tg, 'meannum', 'num', av1hz.raw_hz, 'prefill', av1hz.maxfillr, 'grid_ends', [0 0], 'postfill', av1hz.maxfill1);
 %at this stage all the input flag fields were either 2 or 7, so anything > 2 becomes 7
 dnew = struct2table(dnew);
 % m = cellfun(@(x) endsWith(x,'_flag'),dnew.Properties.VariableNames);
@@ -71,7 +70,7 @@ mfsave(pfiles.ctd_1hz, dnew, hnew);
 %average to 0.1hz, output to _10s file and svel.csv file
 tg = [dnew0.time(1):10:dnew0.time(end)+1]; %end will be truncated anyway by setting grid_ends to 0
 if size(dnew0.time,1)>1; tg = tg'; end
-dnew = grid_1D(dnew0, 'time', tg, 'meannum', 'num', infiles.ctd_raw_hz*10, 'prefill', infiles.ctd_raw_hz*10, 'grid_ends', [0 0], 'postfill', 0);
+dnew = grid_1D(dnew0, 'time', tg, 'meannum', 'num', av1hz.raw_hz*10, 'prefill', av1hz.raw_hz*10, 'grid_ends', [0 0], 'postfill', 0);
 %at this stage all the input flag fields were either 2 or 7, so anything > 2 becomes 7
 dnew = struct2table(dnew);
 % m = cellfun(@(x) endsWith(x,'_flag'),dnew.Properties.VariableNames);
@@ -79,7 +78,7 @@ dnew = struct2table(dnew);
 md = dnew.press<max(dnew.press);
 ds = [sw_dpth(dnew.press(md),dnew.latitude(md)) sw_svel(dnew.psal(md),dnew.temp(md),dnew.press(md))]';
 dnew = table2struct(dnew,'ToScalar',true);
-mfsave(file10, dnew, hnew);
+mfsave(pfiles.ctd_10s, dnew, hnew);
 
 fid = fopen(pfiles.svel,'w');
 fprintf(fid,'depth (m), sound speed (m/s)\n');

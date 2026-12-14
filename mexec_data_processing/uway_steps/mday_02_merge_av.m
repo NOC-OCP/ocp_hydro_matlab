@@ -11,7 +11,6 @@ else
 end
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 
 ngvars = {'utctime','timeUTC','time','dday'}; %never grid this
 gvars = {}; %by default grid all other variables
@@ -92,10 +91,10 @@ if regrid
     %time grid, saving along the way
     found = ones(size(required));
     for fno = 1:length(filepre)
-        infile = [filepre{fno} '_' mcruise '_all_edt.nc'];
+        infile = [filepre{fno} '_' MEXEC_G.mcruise '_all_edt.nc'];
         if ~exist(infile,'file')
-            infile = [filepre{fno} '_' mcruise '_all_raw.nc'];
-            if ~exist(infile,'file')
+            infile = [filepre{fno} '_' MEXEC_G.mcruise '_all_raw.nc'];
+            if ~exist(infile,'file')dr
                 if required(fno)
                     error('no file found for %s',filepre{fno})
                 else
@@ -130,7 +129,7 @@ if regrid
             dg = orderfields(dg,h.fldnam);
         end
         %save
-        h.dataname = [datatype '_' mcruise '_combined_av'];
+        h.dataname = [datatype '_' MEXEC_G.mcruise '_combined_av'];
         h.comment = sprintf('%s \n%s from %s, % over bins of width %s s',h.comment,source{fno},infile,gmethod(1:end-2),num2str(tavp_s));
         mfsave(otfile, dg, h, '-merge', tgvar) %***what if there were NaNs that can now be filled?
 
@@ -150,7 +149,7 @@ end
 opt1 = 'uway_proc'; opt2 = 'avedit'; run(MEXEC_G.opt_cruise)
 %apply previous manually selected edits
 btol = (tavp_s/2)/86400;
-edfile = fullfile(fileparts(otfile),'editlogs',[datatype '_' mcruise]);
+edfile = fullfile(fileparts(otfile),'editlogs',[datatype '_' MEXEC_G.mcruise]);
 [dg, ~] = apply_guiedits(dg, 'dday', edfile, btol);
 if ~isempty(uopts)
     % autoedits (e.g. if A depends on B, remove A when B is bad)

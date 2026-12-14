@@ -29,41 +29,43 @@ opt1 = 'setup'; opt2 = 'pfiles'; run(MEXEC_G.opt_cruise)
 
 %%%%% determine where to break cast into down and up segments %%%%%
 
-[dd, hd] = mload(pfiles.ctd_castcut,'statnum','dcr_start','dcr_bot','dcr_end','scan_end',' ');
+[dd, hd] = mload(pfiles.ctd_castcut,'statnum','scan_start','scan_bot','scan_end',' ');
 if isempty(strfind(hd.comment,'manual')) && isempty(strfind(hd.comment,'inspected'))
     warning('using automatically detected cast start/bottom/end')
 end
-%***code to calculate dcr from dc and scan if there is no dcr?***
 % allow for the possibility that the dcs file contains many stations
 kf = find(dd.statnum == stn);
 [d, h] = mload(pfiles.ctd_cleancal, '/');
-[~,dcstart] = min(abs(d.scan-dd.scan_start(kf))); dcstart = dcstart(1);
-[~,dcbot] = min(abs(d.scan-dd.scan_bot(kf))); dcbot = dcbot(1);
-[~,dcend] = min(abs(d.scan-dd.scan_end(kf))); dcend = dcend(1);
-
-opt1 = 'ctd_proc'; opt2 = 'ctd_infiles'; run(MEXEC_G.opt_cruise)
-minlent = 2*60; minlenp = 10; %require at least 2 minutes and 10 dbar to make a profile
-if dcbot-dcstart>=minlent*infiles.ctd_raw_hz; isdown = true; else; isdown = false; end
-if dcend-dcbot>=minlent*infiles.ctd_raw_hz; isup = true; else; isup = false; end
-if ~isdown && ~isup
-    warning('neither down nor up cast is longer than %d minutes; skipping', round(minlen/24/60))
-    return
-end
+[~,kstart] = min(abs(d.scan-dd.scan_start(kf))); kstart = kstart(1);
+[~,kbot] = min(abs(d.scan-dd.scan_bot(kf))); kbot = kbot(1);
+[~,kend] = min(abs(d.scan-dd.scan_end(kf))); kend = kend(1);
 
 opt1 = 'ctd_proc'; opt2 = 'profiles'; run(MEXEC_G.opt_cruise)
-pg = (g2opts.pbin/2:g2opts.pbin:max(d.press)+g2opts.pbin/2)';
+if kbot-kstart>=pp.mint && max(d.press(kstart:kbot))-min(d.press(kstart:kbot))>=pp.minp
+    isdown = true; 
+else
+    isdown = false; 
+end
+if kend-kbot>=pp.mint && max(d.press(kbot:kend))-min(d.press(kbot:ken))>=pp.minp
+    isup = true; 
+else
+    isup = false; 
+end
+if ~isdown && ~isup
+    warning('neither down nor up cast is long enough; skipping')
+    return
+end
 
 opt1 = 'ctd_proc'; opt2 = 'raw_edits_corrs'; run(MEXEC_G.opt_cruise)
 %use oxy_align to NaN that many seconds before dcs scan_start
 if co.oxy_align>0
-    opt1 = 'ctd_proc'; opt2 = 'ctd_infiles'; run(MEXEC_G.opt_cruise)
-    oe = d.scan>=dd.scan_end-infiles.ctd_raw_hz*co.oxy_align;
+    oe = d.scan>=dd.scan_end-pp.raw_hz*co.oxy_align;
     oxyvars = h.fldnam(strncmp(h.fldnam,'oxy',3));
     for no = 1:size(oxyvars,1)
         d.(oxyvars{no})(oe) = NaN;
     end
     d.oxygen(oe) = NaN;
-    commentstr = ['edited out last ' num2str(co.oxy_align*infiles.ctd_raw_hz) ' scans from oxygen'];
+    commentstr = ['edited out last ' num2str(co.oxy_align*ctdin.ctd_raw_hz) ' scans from oxygen'];
     if ~contains(h.comment, commentstr); h.comment = [h.comment '\n ' commentstr]; end
 end
 % d.oxy1_2 = interp1(d.time,d.oxy1,d.time+2);
@@ -84,27 +86,21 @@ hn = h;
 hn.fldnam = {}; hn.fldunt = {};
 for vno = 1:length(var_copycell)
     if isdown
-        dn.(var_copycell{vno}) = d.(var_copycell{vno})(dd.dcr_start:dd.dcr_bot);
+        dn.(var_copycell{vno}) = d.(var_copycell{vno})(kstart:kbot);
     end
     if isup
-        up.(var_copycell{vno}) = d.(var_copycell{vno})(dd.dcr_bot:dd.dcr_end);
+        up.(var_copycell{vno}) = d.(var_copycell{vno})(kbot:kend);
     end
     hn.fldnam = [hn.fldnam var_copycell{vno}];
     hn.fldunt = [hn.fldunt h.fldunt{iiv(vno)}];
 end
-if isdown & max(dn.press)-min(dn.press)<minlenp
-        isdown = false;
-end
-if isup & max(up.press)-min(up.press)<minlenp
-    isup = false;
-end
    
 %%%%% optionally loopedit downcast %%%%%
 if isdown
-    if doloopedit
+    if pp.loopedit.do
         vars_other = setdiff(var_copycell, {'press'});
         disp(['applying loopediting for ' otfile1d])
-        dn.press = m_loopedit(dn.press, 'ptol', ptol, 'spdtol', spdtol);
+        dn.press = m_loopedit(dn.press, 'ptol', pp.loopedit.ptol, 'spdtol', pp.loopedit.spdtol);
         for vno = 1:length(vars_other)
             dn.(vars_other{vno})(isnan(dn.press)) = NaN;
             commentd = sprintf('loopediting applied to downcast using ptol %f, spdtol %f\n',ptol,spdtol);
@@ -114,26 +110,29 @@ if isdown
     end
 end
 
+pg = (pp.bin.size/2:pp.bin.size:max(d.press)+pp.bin.size/2)';
 %%%%% grid to 2 (or other) dbar %%%%%
 if isdown
-    dn2 = grid_1D(dn, 'press', pg, 'lfitbin', g2opts);
-    if sum(~isnan(dn2.press))<minlenp/g2opts.pbin
-        isdown = 0;
-    end
+    dn2 = grid_1D(dn, 'press', pg, pp.bin.method, pp.bin);
+    if sum(~isnan(dn2.press))<pp.minp/pp.bin.size
+        isdown = false;
+    else
     [dn2, hn] = copy_sensor(dn2, hn, stn);
+    end
 end
 if isup
-    up2 = grid_1D(up, 'press', pg, 'lfitbin', g2opts);
-    if sum(~isnan(up2.press))<minlenp/g2opts.pbin
-        isup = 0;
-    end
+    up2 = grid_1D(up, 'press', pg, pp.bin.method, pp.bin);
+    if sum(~isnan(up2.press))<pp.minp/pp.bin.size
+        isup = false;
+    else
     [up2, ~] = copy_sensor(up2, hn, stn);
+    end
 end
 if ~isdown && ~isup
     warning('neither down nor up cast has enough good data; skipping')
     return
 end
-commentstr = 'gridded to 2 dbar using grid_profile method lfitbin';
+commentstr = sprintf('gridded to 2 dbar using grid_profile method %s',pp.bin.method);
 if ~contains(hn.comment, commentstr); hn.comment = [hn.comment '\n ' commentstr]; end
 if g2opts.postfill>0
     if isfinite(g2opts.postfill)
@@ -208,13 +207,13 @@ if isfield(hc,'fldserial')
 end
 
 opt1 = 'setup'; opt2 = 'infiles'; run(MEXEC_G.opt_cruise)
-opts = detectImportOptions(infiles.nisk_samp_flags);
+opts = detectImportOptions(ctdin.nisk_samp_flags);
 opts.VariableTypes{strcmp('niskin_comment',opts.VariableNames)} = 'char';
-t = readtable(infiles.nisk_samp_flags,opts);
+t = readtable(ctdin.nisk_samp_flags,opts);
 t.sampnum = 100*t.statnum + t.niskin_position;
 m = t.statnum==stn;
 if ~sum(m) || ~sum(t.scan(m)>0)
-    warning('no niskin firing scans for station %f in %s, skipping creating fir file',stn,infiles.nisk_samp_flags);
+    warning('no niskin firing scans for station %f in %s, skipping creating fir file',stn,ctdin.nisk_samp_flags);
     return
 end
 

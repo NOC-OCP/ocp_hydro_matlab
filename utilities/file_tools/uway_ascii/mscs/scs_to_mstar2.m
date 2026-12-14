@@ -90,10 +90,6 @@ hnew.fldnam = hnew.fldnam(m); hnew.fldunt = hnew.fldunt(m);
 
 hnew.dataname = dataname; hnew.instrument_identifier = stream; %***
 hnew.comment = ['Variables written from scs to mstar at ' datestr(now,31) ' by ' MEXEC_G.MUSER];
-%think these are included by default since they are from MEXEC_G?***
-%nc_attput(ncfile.name,nc_global,'platform_type',MEXEC_G.PLATFORM_TYPE); %eg 'ship'
-%nc_attput(ncfile.name,nc_global,'platform_identifier',MEXEC_G.PLATFORM_IDENTIFIER); %eg 'James_Cook'
-%nc_attput(ncfile.name,nc_global,'platform_number',MEXEC_G.PLATFORM_NUMBER); %eg 'Cruise 31'
 if exist(m_add_nc(otfile),'file')
     mfsave(otfile, data, hnew, '-merge', 'time');
 else

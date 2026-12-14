@@ -9,37 +9,37 @@ m_common
 % input file names
 opt1 = 'ctd_proc'; opt2 = 'ctd_infiles'; run(MEXEC_G.opt_cruise)
 opt1 = 'samp_proc'; opt2 = 'samp_infiles'; run(MEXEC_G.opt_cruise)
-if ~isfield(infiles,'ctd_nisk') || strcmp(infiles.ctd_nisk, 'no file')
+if ~isfield(ctdin,'ctd_nisk') || strcmp(ctdin.ctd_nisk, 'no file')
     fprintf(1,'no niskin bottle (.bl or .btl) file expected for %s',stn_string)
     return
-elseif ~exist(infiles.ctd_nisk,'file')
+elseif ~exist(ctdin.ctd_nisk,'file')
     fprintf(2,'Niskin bottle file for cast %s not found; try sync again and enter to continue\n',stn_string); 
     pause
-    if ~exist(infiles.ctd_nisk,'file')
-        warning('no file %s; skipping',infiles.ctd_nisk)
+    if ~exist(ctdin.ctd_nisk,'file')
+        warning('no file %s; skipping',ctdin.ctd_nisk)
         return
     end
 end
-if MEXEC_G.quiet<=1; fprintf(1,'reading in .bl file for %s, adding to %s\n',stn_string,infiles.nisk_samp_flags); end
+if MEXEC_G.quiet<=1; fprintf(1,'reading in .bl file for %s, adding to %s\n',stn_string,ctdin.nisk_samp_flags); end
 
 %read firing position and scan number when fired
-[data.niskin_position, data.scan] = msbe_niskins_load(infiles.ctd_nisk);
-comment = ['input data from ' infiles.ctd_nisk];
+[data.niskin_position, data.scan] = msbe_niskins_load(ctdin.ctd_nisk);
+comment = ['input data from ' ctdin.ctd_nisk];
 %in case cast was stitched together from multiple files by offsetting scan
-if isfield(infiles,'ctd_append')
+if isfield(ctdin,'ctd_append')
     stn_string0 = stn_string;
-    for no = 1:length(infiles.ctd_append.stn_strings)
-        stn_string = infiles.ctd_append.stn_strings{no};
-        if ~isfield(infiles.ctd_append,'scan_offsets') || isnan(infiles.ctd_append.scan_offsets(no))
+    for no = 1:length(ctdin.ctd_append.stn_strings)
+        stn_string = ctdin.ctd_append.stn_strings{no};
+        if ~isfield(ctdin.ctd_append,'scan_offsets') || isnan(ctdin.ctd_append.scan_offsets(no))
             warning('not applying NaN offset to .bl scan number for %s',stn_string)
         else
-            infile = replace(infiles.ctd_nisk, stn_string0, stn_string);
+            infile = replace(ctdin.ctd_nisk, stn_string0, stn_string);
             if exist(infile,'file')
                 %load and append
                 [p, s] = msbe_niskins_load(infile);
                 comment = [comment ' and ' infile];
                 data.niskin_position = [data.niskin_position; p];
-                data.scan = [data.scan; s+infiles.ctd_append.scan_offsets(no)];
+                data.scan = [data.scan; s+ctdin.ctd_append.scan_offsets(no)];
             end
         end
     end
@@ -52,11 +52,11 @@ data = orderfields(data,{'statnum','niskin_position','scan'});
 %add (from defaults) corresponding information like bottle S/N
 opt1 = 'ctd_proc'; opt2 = 'nisk_numbers'; run(MEXEC_G.opt_cruise)
 
-if exist(infiles.nisk_samp_flags,'file')
+if exist(sampin.nisk_samp_flags,'file')
     %load concatenated file if it exists, and merge
-    opt = detectImportOptions(infiles.nisk_samp_flags);
+    opt = detectImportOptions(sampin.nisk_samp_flags);
     opt.VariableTypes{strcmp('niskin_comment',opt.VariableNames)} = 'char';
-    t = readtable(infiles.nisk_samp_flags,opt);
+    t = readtable(sampin.nisk_samp_flags,opt);
     sampnum0 = t.statnum*100+t.niskin_position;
     sampnum = data.statnum*100+data.niskin_position;
     [~,ii,ii0] = intersect(sampnum,sampnum0);
@@ -88,13 +88,13 @@ if exist(infiles.nisk_samp_flags,'file')
     m = m & ~sum(t{:,mp}>0,2);
     t.niskin_flag(m) = 9; % ... sample not drawn
     %save
-    writetable(t,infiles.nisk_samp_flags);
+    writetable(t, sampin.nisk_samp_flags);
 else
     %start the file
     data.niskin_flag = repmat(2,sum(m),1);
     data.niskin_comment = repmat(' ',sum(m),1);
     data = struct2table(data);
-    writetable(data, infiles.nisk_samp_flags);
+    writetable(data, sampin.nisk_samp_flags);
 end
 
 %units: on.rosette; woce_4.9

@@ -11,7 +11,6 @@ function [d, h] = codas_to_mstar(inst)
 %   to list or average VMADCP data for other processing
 
 m_common
-mcruise = MEXEC_G.MSCRIPT_CRUISE_STRING;
 opt1 = 'adcp_process'; opt2 = 'sadcp_files'; run(MEXEC_G.opt_cruise)
 if ~exist(infiles.sadcp_all, 'file')
     error(['input file ' infiles.sadcp_all ' not found'])
@@ -19,7 +18,7 @@ end
 
 %start header
 h = m_default_attributes;
-h.dataname = [inst '_' mcruise];
+h.dataname = [inst '_' MEXEC_G.mcruise];
 
 %load data
 allin.decday = double(nc_varget(fnin,'time'));

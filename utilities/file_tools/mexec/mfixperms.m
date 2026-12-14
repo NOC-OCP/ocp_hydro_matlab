@@ -9,7 +9,12 @@ function mfixperms(fname, varargin)
 % necessary as Matlab does not use umask defaults set in .bashrc or
 % /etc/bash* 
 
-global MEXEC_G
+m_common
+
+if ~isunix
+    warning('no chmod, file permissions will be Matlab defaults')
+    return
+end
 
 if isfield(MEXEC_G,'perms')
     if nargin>1 && strcmp(varargin{1},'dir')
